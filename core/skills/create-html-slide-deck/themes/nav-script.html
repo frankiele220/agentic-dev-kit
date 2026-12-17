@@ -1,0 +1,164 @@
+# Navigation script + bottom-nav pill
+
+Copy this into every deck, just before `</body>`. Adjust the `labels` array and the number of nav buttons to match the actual slides.
+
+---
+
+## HTML (place just before `</div>` that closes `.deck`)
+
+```html
+<div class="progress" id="progress"></div>
+
+<div class="nav">
+  <button data-go="1" class="active">1</button>
+  <button data-go="2">2</button>
+  <button data-go="3">3</button>
+  <!-- ... one button per slide ... -->
+  <div class="label" id="lbl">Slide Title Here</div>
+</div>
+```
+
+The `.label` shows the current slide's title — updates as user navigates.
+
+---
+
+## JavaScript
+
+```html
+<script>
+const labels = [
+  'Title of slide 1',
+  'Title of slide 2',
+  'Title of slide 3',
+  // ... one entry per slide, in order
+];
+const slides = document.querySelectorAll('.slide');
+const btns   = document.querySelectorAll('.nav button');
+const lbl    = document.getElementById('lbl');
+const prog   = document.getElementById('progress');
+let current  = 1;
+
+function go(n) {
+  if (n < 1) n = slides.length;
+  if (n > slides.length) n = 1;
+  slides.forEach(s => s.classList.remove('active'));
+  btns.forEach(b => b.classList.remove('active'));
+  document.querySelector(`.slide[data-idx="${n}"]`).classList.add('active');
+  document.querySelector(`.nav button[data-go="${n}"]`).classList.add('active');
+  lbl.textContent = labels[n - 1];
+  current = n;
+  if (prog) prog.style.width = (current / slides.length * 100) + '%';
+}
+
+btns.forEach(b => b.addEventListener('click', () => go(parseInt(b.dataset.go))));
+
+// Keyboard navigation
+document.addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+  if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); go(current + 1); }
+  if (e.key === 'ArrowLeft') { e.preventDefault(); go(current - 1); }
+  if (e.key === 'f' || e.key === 'F') {
+    if (!document.fullscreenElement) document.documentElement.requestFullscreen();
+    else document.exitFullscreen();
+  }
+  const num = parseInt(e.key);
+  if (num >= 1 && num <= slides.length) go(num);
+});
+
+// Touch / swipe navigation (mobile)
+let tsx = 0, tsy = 0;
+document.addEventListener('touchstart', e => {
+  tsx = e.touches[0].clientX;
+  tsy = e.touches[0].clientY;
+}, { passive: true });
+document.addEventListener('touchend', e => {
+  const dx = e.changedTouches[0].clientX - tsx;
+  const dy = e.changedTouches[0].clientY - tsy;
+  if (Math.abs(dx) < 50 || Math.abs(dy) > Math.abs(dx)) return;
+  if (dx < 0) go(current + 1);
+  else go(current - 1);
+}, { passive: true });
+
+go(1);
+</script>
+```
+
+---
+
+## Nav pill CSS + progress bar (always include both)
+
+```css
+/* Progress bar */
+.progress {
+  position: fixed; top: 0; left: 0; height: 3px;
+  background: var(--accent); z-index: 200;
+  transition: width 0.35s ease;
+  width: 0;
+}
+
+/* Nav pill — auto-hides at rest, reveals on hover */
+.nav {
+  position: fixed; bottom: 20px; left: 50%;
+  transform: translateX(-50%) translateY(4px);
+  z-index: 100;
+  display: flex; gap: 4px; align-items: center;
+  background: rgba(0,0,0,0.7);
+  backdrop-filter: blur(20px);
+  padding: 7px 10px;
+  border-radius: 100px;
+  border: 1px solid rgba(255,255,255,0.08);
+  max-width: 90vw;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  opacity: 0.18;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+.nav:hover {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+.nav::-webkit-scrollbar { display: none; }
+
+.nav button {
+  background: transparent;
+  border: 1px solid rgba(255,255,255,0.12);
+  color: rgba(255,255,255,0.45);
+  width: 20px; height: 20px;
+  border-radius: 50%;
+  cursor: pointer;
+  font-size: 9px;
+  flex-shrink: 0;
+  transition: all 0.2s;
+}
+.nav button.active { background: var(--accent); color: #111; border-color: var(--accent); }
+.nav button:hover:not(.active) { border-color: rgba(255,255,255,0.4); color: white; }
+
+.nav .label {
+  font-size: 10px;
+  color: rgba(255,255,255,0.5);
+  padding: 0 8px 0 4px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* Mobile */
+@media (max-width: 480px) {
+  .nav { bottom: 12px; padding: 6px 8px; gap: 3px; }
+  .nav button { width: 18px; height: 18px; font-size: 8px; }
+  .nav .label { display: none; }
+}
+```
+
+---
+
+## Notes
+
+- **Auto-hide**: nav sits at 18% opacity by default — barely visible, never distracting during live presentation. Hover over it to see all controls clearly.
+- **Progress bar**: thin accent-colored bar at the very top of the viewport. Advances with each slide.
+- **Fullscreen**: press `F` to toggle fullscreen. Works in Chrome, Edge, Firefox.
+- **Re-fire animations**: gated on `.slide.active.theme-class`, so removing and re-adding `active` re-runs them every time.
+- **Wrap-around**: `go()` wraps last → first and first → last.
+- **Number keys**: 1–9 jump directly to that slide.
+- **Spacebar**: advances forward (matches PowerPoint/Keynote).
+- **Swipe threshold**: 50px horizontal minimum, horizontal must dominate vertical.

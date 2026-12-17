@@ -1,0 +1,81 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, nosnippet">
+<title>Protected · enter password</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%}
+body{font-family:'Inter',system-ui,sans-serif;-webkit-font-smoothing:antialiased;
+  background:linear-gradient(180deg,#f7faff,#eef3fb);color:#13213f;
+  display:flex;align-items:center;justify-content:center;padding:24px}
+.lock{width:min(380px,92vw);background:#fff;border:1px solid #c7d6ec;border-radius:18px;
+  padding:34px 30px;box-shadow:0 24px 70px rgba(16,48,112,.18);text-align:center}
+.ic{width:54px;height:54px;border-radius:50%;margin:0 auto 18px;display:flex;align-items:center;
+  justify-content:center;font-size:24px;background:linear-gradient(180deg,#40b0f0,#103070);color:#fff}
+h1{font-size:18px;font-weight:800;color:#103070;margin-bottom:6px}
+p.sub{font-size:13px;color:#6a7a9a;line-height:1.5;margin-bottom:20px}
+input{width:100%;padding:12px 14px;border:1px solid #c7d6ec;border-radius:10px;font-size:15px;
+  font-family:inherit;color:#13213f;outline:none;transition:border-color .15s}
+.pwwrap{position:relative;display:block}
+.pwwrap input{width:100%;padding-right:74px}
+#eye{position:absolute;width:auto;margin:0;line-height:1;right:8px;top:50%;transform:translateY(-50%);background:transparent;border:0;color:#6b7280;font-size:12px;font-weight:700;letter-spacing:.03em;cursor:pointer;padding:6px 10px;border-radius:6px}
+#eye:hover{background:rgba(0,0,0,.05);color:#12409f}
+input:focus{border-color:#40b0f0}
+button{width:100%;margin-top:12px;padding:12px;border:none;border-radius:10px;cursor:pointer;
+  font-family:inherit;font-size:15px;font-weight:700;color:#fff;
+  background:linear-gradient(180deg,#40b0f0,#103070)}
+button:disabled{opacity:.6;cursor:default}
+.err{margin-top:12px;font-size:12.5px;color:#c0392b;min-height:16px}
+</style></head>
+<body>
+<form class="lock" id="f">
+  <div class="ic">&#128274;</div>
+  <h1>This document is protected</h1>
+  <p class="sub">Enter the password to view the content.</p>
+  <!-- Off-screen username makes browser/OS password managers (Chrome, iCloud Keychain, 1Password) store this as a real credential and offer to save it. Set value to something document-specific at build time if desired. -->
+  <input type="text" name="username" id="user" autocomplete="username" value="Protected document" readonly tabindex="-1" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
+  <div class="pwwrap">
+   <input type="password" id="pw" name="password" placeholder="Password" autocomplete="current-password" autofocus aria-label="Password" spellcheck="false" autocapitalize="off" autocorrect="off">
+   <button type="button" id="eye" aria-label="Show password" title="Show — also lets Vietnamese/IME input work">Show</button>
+  </div>
+  <button type="submit" id="go">Unlock</button>
+  <div class="err" id="err"></div>
+</form>
+<script>
+(function(){var e=document.getElementById('eye'),i=document.getElementById('pw');
+if(!e||!i)return;
+e.addEventListener('click',function(){
+ var show=i.type==='password';
+ i.type=show?'text':'password';
+ e.textContent=show?'Hide':'Show';
+ e.setAttribute('aria-label',show?'Hide password':'Show password');
+ i.focus();});})();
+</script>
+<script>
+const PAYLOAD="__PAYLOAD__";const ITERS=__ITERS__;
+function b64(s){const bin=atob(s);const a=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);return a;}
+async function decrypt(pw){
+  const raw=b64(PAYLOAD),salt=raw.slice(0,16),iv=raw.slice(16,28),data=raw.slice(28);
+  const km=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);
+  const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:ITERS,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['decrypt']);
+  const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv},key,data);
+  return new TextDecoder().decode(pt);
+}
+document.getElementById('f').addEventListener('submit',async function(e){
+  e.preventDefault();
+  const err=document.getElementById('err'),go=document.getElementById('go');
+  err.textContent='';go.disabled=true;go.textContent='Unlocking…';
+  try{const html=await decrypt(document.getElementById('pw').value);
+    /* Give the browser/OS password manager a chance to register a SUCCESSFUL login before
+       the document is replaced. Managers provisionally capture the credential on submit and
+       only confirm it once navigation happens or the password form disappears. Tearing the
+       whole document down synchronously inside the handler skips that window, so: drop the
+       form first, yield two frames plus a macrotask, then render. */
+    const f=document.getElementById('f');
+    if(f&&f.parentNode)f.parentNode.removeChild(f);
+    await new Promise(function(r){requestAnimationFrame(function(){requestAnimationFrame(function(){setTimeout(r,0);});});});
+    document.open();document.write(html);document.close();
+  }catch(_){err.textContent='Incorrect password. Please try again.';go.disabled=false;go.textContent='Unlock';
+    document.getElementById('pw').value='';document.getElementById('pw').focus();}
+});
+</script></body></html>

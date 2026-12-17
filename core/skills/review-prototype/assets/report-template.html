@@ -1,0 +1,1214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prototype Review — {{SITE_HOSTNAME}}</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Inter:wght@400;500;600;700&family=Libre+Franklin:wght@400;500&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --ink: #0A1628;
+    --ink-soft: #1F2937;
+    --muted: #6B7280;
+    --paper: #ffffff;
+    --surface: #F4F7FB;
+    --border: #E5E9F0;
+
+    --brand-blue: #1B3A6B;
+    --brand-blue-dark: #0E2547;
+    --brand-blue-light: #EAF1FB;
+
+    /* Severity */
+    --sev-blocker: #B91C1C;
+    --sev-major:   #0D2D6E;
+    --sev-minor:   #1E5FBF;
+    --sev-nit:     #6B7280;
+
+    /* Slide palette (matches prepare-guideline-slide) */
+    --navy: #0D2D6E;
+    --blue: #1E5FBF;
+    --red:  #C0392B;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Inter', system-ui, sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+    min-height: 100vh;
+    font-size: 16px;
+    line-height: 1.6;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  /* ===========================================================
+     PART A — COVER (weekly-update style)
+     =========================================================== */
+  .cover {
+    max-width: 920px;
+    margin: 0 auto;
+    padding: 48px 40px 56px;
+  }
+
+  .cover header { margin-bottom: 32px; padding-bottom: 24px; border-bottom: 1px solid var(--border); }
+  .brand { display: flex; align-items: center; gap: 14px; margin-bottom: 24px; }
+  .brand img { height: 36px; width: auto; }
+  .eyebrow {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--brand-blue);
+    margin-bottom: 10px;
+  }
+  .cover h1 {
+    font-size: 30px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+    margin-bottom: 8px;
+    color: var(--ink);
+  }
+  .cover .sub { font-size: 15px; color: var(--muted); font-weight: 500; }
+  .cover .sub a { color: var(--brand-blue); text-decoration: none; border-bottom: 1px dotted var(--brand-blue); }
+
+  /* Summary card */
+  .summary-card {
+    background: var(--brand-blue-light);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--brand-blue);
+    border-radius: 8px;
+    padding: 22px 26px;
+    margin-bottom: 18px;
+  }
+  .section-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+    color: var(--brand-blue);
+  }
+  .verdict {
+    font-size: 17px;
+    font-weight: 600;
+    color: var(--ink);
+    margin-bottom: 8px;
+  }
+  .summary-card p {
+    font-size: 15px;
+    color: var(--ink-soft);
+    margin-bottom: 0;
+  }
+
+  /* Metric strip */
+  .metrics {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-bottom: 22px;
+  }
+  .metric {
+    padding: 14px 16px;
+    background: var(--paper);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+  }
+  .metric-num {
+    font-size: 28px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    line-height: 1.05;
+    margin-bottom: 4px;
+  }
+  .metric-label {
+    font-size: 11px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-weight: 600;
+  }
+  .metric.blockers .metric-num { color: var(--sev-blocker); }
+  .metric.majors   .metric-num { color: var(--sev-major); }
+  .metric.minors   .metric-num { color: var(--sev-minor); }
+  .metric.nits     .metric-num { color: var(--sev-nit); }
+
+  /* Top blockers */
+  .top-blockers {
+    background: var(--paper);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--sev-blocker);
+    border-radius: 8px;
+    padding: 22px 26px;
+  }
+  .top-blockers .section-label { color: var(--sev-blocker); }
+  .top-blockers ol { list-style: none; counter-reset: blk; }
+  .top-blockers li {
+    counter-increment: blk;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 15px;
+    color: var(--ink-soft);
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+  }
+  .top-blockers li:last-child { border-bottom: none; }
+  .top-blockers li::before {
+    content: counter(blk);
+    flex-shrink: 0;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--sev-blocker);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .top-blockers a {
+    color: var(--ink);
+    text-decoration: none;
+    border-bottom: 1px dotted var(--brand-blue);
+  }
+  .top-blockers a:hover { color: var(--brand-blue); }
+
+  /* Closing questions section (after slides) */
+  .questions-section {
+    max-width: 1180px;
+    margin: 24px auto 56px;
+    padding: 0 12px;
+  }
+  .questions-card { /* counter-reset moved here so Q numbers continue across multiple <ol> groups */ counter-reset: qst;
+    background: var(--brand-blue-light);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--brand-blue);
+    border-radius: 8px;
+    padding: 24px 28px;
+  }
+  .questions-card .section-label { color: var(--brand-blue); }
+  .questions-card ol { list-style: none; padding: 0; }
+  .questions-card li {
+    counter-increment: qst;
+    padding: 14px 0;
+    border-bottom: 1px solid rgba(27,58,107,0.12);
+    font-size: 15px;
+    color: var(--ink-soft);
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .questions-card li:last-child { border-bottom: none; }
+  /* Q-pill (numbered badge) — separate element now so it can sit alongside checkbox */
+  .questions-card .q-pill {
+    flex-shrink: 0;
+    padding: 3px 8px;
+    border-radius: 4px;
+    background: var(--brand-blue);
+    color: #fff;
+    font-family: 'Inter', sans-serif;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    margin-top: 2px;
+  }
+  .questions-card .q-pill::before { content: 'Q' counter(qst); }
+  /* Checkbox column */
+  .questions-card .q-check {
+    flex-shrink: 0;
+    margin-top: 4px;
+    width: 18px;
+    height: 18px;
+    cursor: pointer;
+    accent-color: var(--brand-blue);
+  }
+  /* Question body wrapper */
+  .questions-card .q-body {
+    flex: 1;
+    min-width: 0;
+  }
+  .questions-card .q-text { color: var(--ink); font-weight: 500; }
+  .questions-card .q-why { display: block; color: var(--muted); font-size: 13px; margin-top: 4px; font-weight: 400; }
+
+  /* Strikethrough state when checkbox is checked */
+  .questions-card li.is-answered .q-text,
+  .questions-card li.is-answered .q-why {
+    text-decoration: line-through;
+    color: var(--muted);
+    opacity: 0.7;
+  }
+  .questions-card li.is-answered .q-w-pill {
+    opacity: 0.6;
+  }
+
+  /* Answer field */
+  .q-answer-wrap {
+    margin-top: 10px;
+  }
+  .q-answer-label {
+    display: block;
+    font-family: 'Inter', sans-serif;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+  .q-answer {
+    display: block;
+    width: 100%;
+    min-height: 38px;
+    padding: 8px 10px;
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--ink);
+    background: rgba(255,255,255,0.7);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    resize: vertical;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .q-answer:focus {
+    outline: none;
+    border-color: var(--brand-blue);
+    background: #fff;
+  }
+  .q-answer.has-content {
+    background: #fff;
+    border-color: rgba(27,58,107,0.3);
+  }
+
+  /* Card controls (Clear all + storage notice) */
+  .questions-controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 20px;
+    padding-top: 16px;
+    border-top: 1px solid rgba(27,58,107,0.18);
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .questions-controls .storage-note {
+    flex: 1;
+    line-height: 1.45;
+  }
+  .questions-controls .storage-note strong { color: var(--ink-soft); font-weight: 600; }
+  .clear-btn {
+    flex-shrink: 0;
+    padding: 6px 12px;
+    font-family: 'Inter', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink-soft);
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  .clear-btn:hover { background: var(--paper); border-color: var(--brand-blue); color: var(--brand-blue); }
+  .save-indicator {
+    display: inline-block;
+    margin-left: 6px;
+    font-size: 11px;
+    color: var(--brand-green, #2E9D7F);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .save-indicator.visible { opacity: 1; }
+
+  /* Print: render checkboxes as plain marks, hide controls, render notes as plain text */
+  @media print {
+    .questions-card .q-check { display: none; }
+    .questions-card li::before {
+      content: counter(qst) '.';
+      margin-right: 6px;
+      color: var(--ink);
+      font-weight: 700;
+    }
+    .questions-card li.is-answered .q-text,
+    .questions-card li.is-answered .q-why {
+      text-decoration: line-through;
+    }
+    .questions-controls { display: none; }
+    .q-answer {
+      border: none;
+      background: transparent !important;
+      padding: 4px 0;
+      font-size: 13px;
+      color: var(--ink-soft);
+      resize: none;
+      min-height: 0;
+    }
+    .q-answer:empty { display: none; }
+    .q-answer-label { color: var(--muted); }
+  }
+
+  /* 5W group headers inside the questions card */
+  .q-group-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 24px -12px 8px;
+    padding: 10px 14px 10px 12px;
+    background: rgba(27,58,107,0.08);
+    border-left: 3px solid var(--brand-blue);
+    border-radius: 4px;
+    font-family: 'Inter', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--brand-blue);
+  }
+  .q-group-header:first-of-type {
+    margin-top: 6px;
+  }
+
+  /* Per-W subtle accent on the left border */
+  .q-group-header.w-what  { border-left-color: #1B3A6B; }
+  .q-group-header.w-who   { border-left-color: #2E9D7F; }
+  .q-group-header.w-why   { border-left-color: #5347B0; }
+  .q-group-header.w-when  { border-left-color: #C77700; }
+  .q-group-header.w-where { border-left-color: #1E5FBF; }
+  .q-group-header.w-what  .q-group-w { background: #1B3A6B; }
+  .q-group-header.w-who   .q-group-w { background: #2E9D7F; }
+  .q-group-header.w-why   .q-group-w { background: #5347B0; }
+  .q-group-header.w-when  .q-group-w { background: #C77700; }
+  .q-group-header.w-where .q-group-w { background: #1E5FBF; }
+
+  .q-group-header .q-group-w {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--brand-blue);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0;
+    flex-shrink: 0;
+  }
+  .q-group-header .q-group-tag {
+    font-weight: 600;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+    text-transform: none;
+    font-size: 11px;
+    margin-left: auto;
+  }
+  /* W pill on individual question rows */
+  .questions-card .q-w-pill {
+    display: inline-block;
+    margin-left: 8px;
+    padding: 1px 7px;
+    border-radius: 3px;
+    background: rgba(27,58,107,0.1);
+    color: var(--brand-blue);
+    font-family: 'Inter', sans-serif;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    vertical-align: middle;
+  }
+
+  .cover-divider {
+    max-width: 920px;
+    margin: 56px auto 0;
+    padding: 0 40px;
+  }
+  .cover-divider hr {
+    border: none;
+    border-top: 1px solid var(--border);
+  }
+  .findings-intro {
+    max-width: 920px;
+    margin: 32px auto;
+    padding: 0 40px;
+    font-size: 13px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    font-weight: 600;
+  }
+
+  /* ===========================================================
+     PART B — DETAIL SLIDES (guideline-slide style)
+     =========================================================== */
+  .slide {
+    width: 100%;
+    max-width: 1180px;
+    margin: 0 auto 32px;
+    background: var(--paper);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 2px 12px rgba(13,45,110,0.06);
+    page-break-after: always;
+    font-family: 'Libre Franklin', sans-serif;
+    color: var(--ink);
+  }
+
+  /* Slide banner — color encoded by severity */
+  .slide .banner {
+    padding: 22px 36px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-height: 90px;
+    background: var(--navy);
+    color: #fff;
+  }
+  .slide.sev-blocker .banner { background: var(--sev-blocker); }
+  .slide.sev-major   .banner { background: var(--sev-major); }
+  .slide.sev-minor   .banner { background: var(--sev-minor); }
+  .slide.sev-nit     .banner { background: var(--sev-nit); }
+
+  .slide .finding-id {
+    font-family: 'Inter', sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.85);
+  }
+  .slide .banner-title {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-weight: 800;
+    font-size: 22px;
+    letter-spacing: -0.01em;
+    line-height: 1.25;
+    color: #fff;
+  }
+
+  /* Metadata row */
+  .slide .meta {
+    padding: 14px 36px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 16px;
+    font-family: 'Inter', sans-serif;
+    font-size: 13px;
+    color: var(--ink-soft);
+  }
+  .slide .meta .pill {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #fff;
+  }
+  .slide.sev-blocker .meta .pill { background: var(--sev-blocker); }
+  .slide.sev-major   .meta .pill { background: var(--sev-major); }
+  .slide.sev-minor   .meta .pill { background: var(--sev-minor); }
+  .slide.sev-nit     .meta .pill { background: var(--sev-nit); }
+  .slide .meta .meta-key { color: var(--muted); font-weight: 600; }
+  .slide .meta .meta-val { color: var(--ink); font-weight: 500; margin-right: 4px; }
+
+  /* Slide body */
+  .slide-body {
+    padding: 22px 36px 26px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .step-instruction {
+    font-size: 15px;
+    color: var(--ink);
+    line-height: 1.55;
+  }
+  .step-expected {
+    font-size: 14px;
+    color: var(--muted);
+    line-height: 1.55;
+    border-left: 3px solid var(--border);
+    padding-left: 12px;
+  }
+  .step-expected strong { color: var(--ink-soft); font-weight: 600; }
+
+  .content-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    gap: 28px;
+    align-items: start;
+    margin-top: 8px;
+  }
+  .screenshot-wrap {
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    box-shadow: 0 2px 12px rgba(13,45,110,0.06);
+    background: var(--surface);
+  }
+  .screenshot-wrap img { width: 100%; display: block; }
+
+  .callouts {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    padding-top: 4px;
+  }
+  .callout {
+    display: flex;
+    align-items: flex-start;
+    gap: 0;
+  }
+  .callout-arrow {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+    margin-top: 8px;
+    margin-right: 4px;
+  }
+  .callout-arrow::before {
+    content: '';
+    display: block;
+    width: 42px;
+    height: 2px;
+    background: var(--red);
+  }
+  .callout-arrow::after {
+    content: '';
+    display: block;
+    width: 0; height: 0;
+    border-top: 6px solid transparent;
+    border-bottom: 6px solid transparent;
+    border-right: 9px solid var(--red);
+    margin-left: -1px;
+    flex-shrink: 0;
+  }
+  .callout-text {
+    flex: 1;
+    padding-left: 10px;
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--ink);
+  }
+  .callout-text strong { color: var(--ink); font-weight: 700; }
+
+  /* Suggested fix block */
+  .fix-block {
+    margin-top: 18px;
+    padding: 14px 18px;
+    background: var(--brand-blue-light);
+    border-left: 3px solid var(--brand-blue);
+    border-radius: 6px;
+    font-size: 14px;
+    color: var(--ink-soft);
+    line-height: 1.5;
+  }
+  .fix-label {
+    font-family: 'Inter', sans-serif;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--brand-blue);
+    margin-bottom: 4px;
+  }
+
+  /* Slide footer */
+  .slide-footer {
+    border-top: 1px solid var(--border);
+    padding: 10px 36px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: 'Inter', sans-serif;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .footer-brand {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-weight: 800;
+    font-size: 13px;
+    color: var(--navy);
+    letter-spacing: -0.01em;
+  }
+  .footer-brand span { color: var(--blue); }
+
+  /* Print */
+  @page { size: A4 landscape; margin: 0; }
+  @media print {
+    body { background: #fff; }
+    .slide { box-shadow: none; border-radius: 0; margin-bottom: 0; border: none; }
+    .cover { padding: 24px 32px; }
+  }
+
+  /* ===========================================================
+     SIDEBAR NAV
+     =========================================================== */
+  .layout {
+    display: flex;
+    align-items: flex-start;
+  }
+  .sidebar {
+    position: sticky;
+    top: 0;
+    width: 260px;
+    height: 100vh;
+    overflow-y: auto;
+    background: var(--paper);
+    border-right: 1px solid var(--border);
+    padding: 24px 0;
+    flex-shrink: 0;
+    font-family: 'Inter', sans-serif;
+    font-size: 13px;
+  }
+  .sidebar-brand {
+    padding: 0 20px 18px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 16px;
+  }
+  .sidebar-brand img { height: 24px; width: auto; display: block; }
+  .sidebar-section {
+    padding: 14px 20px 6px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .sidebar a.nav-link {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 7px 20px;
+    color: var(--ink-soft);
+    text-decoration: none;
+    border-left: 3px solid transparent;
+    line-height: 1.35;
+    font-size: 13px;
+    transition: background 0.12s, color 0.12s, border-color 0.12s;
+  }
+  .sidebar a.nav-link:hover {
+    background: var(--surface);
+    color: var(--ink);
+  }
+  .sidebar a.nav-link.active {
+    background: var(--brand-blue-light);
+    color: var(--brand-blue);
+    border-left-color: var(--brand-blue);
+    font-weight: 600;
+  }
+  /* Severity dot before each finding link */
+  .nav-link .dot {
+    flex-shrink: 0;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--muted);
+  }
+  .nav-link.sev-blocker .dot { background: var(--sev-blocker); }
+  .nav-link.sev-major   .dot { background: var(--sev-major); }
+  .nav-link.sev-minor   .dot { background: var(--sev-minor); }
+  .nav-link.sev-nit     .dot { background: var(--sev-nit); }
+  .nav-link .nav-id {
+    font-family: 'DM Mono', 'SF Mono', Menlo, monospace;
+    font-size: 11px;
+    color: var(--muted);
+    flex-shrink: 0;
+  }
+  .sidebar a.nav-link.active .nav-id { color: var(--brand-blue); }
+  .nav-link .nav-title {
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* Main content area */
+  .main-content {
+    flex: 1;
+    min-width: 0; /* allows children to shrink properly */
+  }
+
+  /* Mobile drawer toggle (hidden on desktop) */
+  .sidebar-toggle {
+    display: none;
+    position: fixed;
+    top: 14px;
+    left: 14px;
+    z-index: 100;
+    width: 40px;
+    height: 40px;
+    background: var(--paper);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    cursor: pointer;
+    box-shadow: 0 2px 8px rgba(13,45,110,0.08);
+    align-items: center;
+    justify-content: center;
+  }
+  .sidebar-toggle svg { width: 20px; height: 20px; }
+  .sidebar-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(10,22,40,0.4);
+    z-index: 90;
+  }
+
+  /* ===========================================================
+     PRINT — hide nav entirely
+     =========================================================== */
+  @media print {
+    .sidebar, .sidebar-toggle, .sidebar-backdrop { display: none !important; }
+    .main-content { width: 100%; }
+  }
+
+  /* Mobile */
+  @media (max-width: 1024px) {
+    .sidebar-toggle { display: flex; }
+    .sidebar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      height: 100vh;
+      width: 280px;
+      z-index: 95;
+      transform: translateX(-100%);
+      transition: transform 0.2s ease;
+      box-shadow: 2px 0 16px rgba(13,45,110,0.12);
+    }
+    .sidebar.open { transform: translateX(0); }
+    .sidebar-backdrop.open { display: block; }
+    .main-content { padding-top: 60px; }
+  }
+</style>
+</head>
+<body>
+
+<button class="sidebar-toggle" aria-label="Open navigation" onclick="document.querySelector('.sidebar').classList.add('open'); document.querySelector('.sidebar-backdrop').classList.add('open');">
+  <svg viewBox="0 0 20 20" fill="none" stroke="#0A1628" stroke-width="2" stroke-linecap="round"><line x1="3" y1="5" x2="17" y2="5"/><line x1="3" y1="10" x2="17" y2="10"/><line x1="3" y1="15" x2="17" y2="15"/></svg>
+</button>
+<div class="sidebar-backdrop" onclick="document.querySelector('.sidebar').classList.remove('open'); this.classList.remove('open');"></div>
+
+<div class="layout">
+
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <span class="brand-wordmark" style="font-weight:800;letter-spacing:.04em;font-size:15px">{{BRAND_NAME}}</span>
+    </div>
+
+    <div class="sidebar-section">Overview</div>
+    <a href="#overview" class="nav-link" data-target="overview">
+      <span class="dot" style="background:var(--brand-blue);"></span>
+      <span class="nav-title">Executive Summary</span>
+    </a>
+
+    <div class="sidebar-section">Findings</div>
+{{SIDEBAR_FINDINGS_HTML}}
+
+    <div class="sidebar-section">Meeting prep</div>
+    <a href="#questions" class="nav-link" data-target="questions">
+      <span class="dot" style="background:var(--brand-blue);"></span>
+      <span class="nav-title">Questions to ask</span>
+    </a>
+  </aside>
+
+  <main class="main-content">
+
+<!-- ===== PART A — COVER ===== -->
+<div class="cover" id="overview">
+  <header>
+    <div class="brand">
+      <span class="brand-wordmark" style="font-weight:800;letter-spacing:.04em;font-size:15px">{{BRAND_NAME}}</span>
+    </div>
+    <div class="eyebrow">Prototype Review · {{REVIEW_DATE}}</div>
+    <h1>{{REPORT_TITLE}}</h1>
+    <div class="sub">Reviewed: <a href="{{REVIEWED_URL}}">{{REVIEWED_URL}}</a></div>
+  </header>
+
+  <section class="summary-card">
+    <div class="section-label">Executive Summary</div>
+    <div class="verdict">{{VERDICT_EMOJI}} {{VERDICT_LABEL}}</div>
+    <p>{{SUMMARY_PARAGRAPH}}</p>
+  </section>
+
+  <div class="metrics">
+    <div class="metric blockers">
+      <div class="metric-num">{{COUNT_BLOCKERS}}</div>
+      <div class="metric-label">Blockers</div>
+    </div>
+    <div class="metric majors">
+      <div class="metric-num">{{COUNT_MAJORS}}</div>
+      <div class="metric-label">Majors</div>
+    </div>
+    <div class="metric minors">
+      <div class="metric-num">{{COUNT_MINORS}}</div>
+      <div class="metric-label">Minors</div>
+    </div>
+    <div class="metric nits">
+      <div class="metric-num">{{COUNT_NITS}}</div>
+      <div class="metric-label">Nits</div>
+    </div>
+  </div>
+
+  <section class="top-blockers">
+    <div class="section-label">Top {{TOP_BLOCKER_COUNT}} blockers to fix first</div>
+    <ol>
+{{TOP_BLOCKERS_HTML}}
+    </ol>
+  </section>
+</div>
+
+<div class="cover-divider"><hr></div>
+<div class="findings-intro">All findings · severity-sorted</div>
+
+<!-- ===== PART B — DETAIL SLIDES ===== -->
+<!--
+Iterate over findings (severity-sorted) and emit one block per finding using the template below.
+Replace {{SEV_CLASS}} with one of: sev-blocker · sev-major · sev-minor · sev-nit
+{{CALLOUTS_HTML}} is a sequence of .callout blocks (one per badge on the annotated screenshot).
+{{FIX_HTML}} is optional — omit the whole .fix-block if no suggested fix.
+
+<div class="slide {{SEV_CLASS}}" id="{{FINDING_ID}}">
+  <div class="banner">
+    <div class="finding-id">{{FINDING_ID}}</div>
+    <div class="banner-title">{{FINDING_TITLE}}</div>
+  </div>
+
+  <div class="meta">
+    <span class="pill">{{SEVERITY}}</span>
+    <span><span class="meta-key">Category:</span> <span class="meta-val">{{CATEGORY}}</span></span>
+    <span><span class="meta-key">Screen:</span> <span class="meta-val">{{SCREEN}}</span></span>
+    <span><span class="meta-key">Viewport:</span> <span class="meta-val">{{VIEWPORT}}</span></span>
+  </div>
+
+  <div class="slide-body">
+    <div class="step-instruction"><strong>What happened.</strong> {{WHAT_HAPPENED}}</div>
+    <div class="step-expected"><strong>Expected:</strong> {{EXPECTED}}</div>
+
+    <div class="content-grid">
+      <div class="screenshot-wrap">
+        <img src="{{SCREENSHOT_SRC}}" alt="{{FINDING_TITLE}}">
+      </div>
+      <div class="callouts">
+{{CALLOUTS_HTML}}
+      </div>
+    </div>
+
+    <div class="fix-block">
+      <div class="fix-label">Suggested fix</div>
+      {{SUGGESTED_FIX}}
+    </div>
+  </div>
+
+  <div class="slide-footer">
+    <div class="footer-brand">Prototype<span> Review</span></div>
+    <span>{{FINDING_ID}} · {{REVIEW_DATE}}</span>
+  </div>
+</div>
+
+Callout block (one per numbered badge on the screenshot):
+
+      <div class="callout">
+        <div class="callout-arrow"></div>
+        <div class="callout-text"><strong>1.</strong> Description of what badge 1 points to.</div>
+      </div>
+-->
+
+{{SLIDES_HTML}}
+
+<!-- ===== Closing — Questions for the builder ===== -->
+<div class="questions-section" id="questions">
+  <div class="questions-card" data-report-id="{{REPORT_ID}}">
+    <div class="section-label">Questions to ask the builder</div>
+{{QUESTIONS_HTML}}
+    <div class="questions-controls">
+      <div class="storage-note">
+        <strong>Saved in this browser only.</strong> Check answers and type notes — they auto-save to localStorage. Use the same browser to come back to this report.
+        <span class="save-indicator" id="save-indicator">Saved ✓</span>
+      </div>
+      <button class="clear-btn" id="clear-btn" type="button">Clear my notes</button>
+    </div>
+  </div>
+</div>
+<!--
+QUESTIONS_HTML is one or more W-group blocks, in the order:
+What → Who → Why → When → Where
+
+Omit any group with zero questions (don't render an empty header).
+
+Each W-group block looks like this (note the `w-what` / `w-who` / `w-why` / `w-when` / `w-where` modifier class on the header — drives the per-W accent color):
+
+    <div class="q-group-header w-what">
+      <span class="q-group-w">W</span>
+      <span>What — the thing itself</span>
+      <span class="q-group-tag">3 questions</span>
+    </div>
+    <ol>
+      <li data-question-id="Q-001">
+        <input type="checkbox" class="q-check" aria-label="Mark question answered">
+        <span class="q-pill"></span>
+        <div class="q-body">
+          <span class="q-text">{{QUESTION_TEXT}}</span><span class="q-w-pill">what</span>
+          <span class="q-why">Why it matters: {{WHY_IT_MATTERS}}</span>
+          <div class="q-answer-wrap">
+            <label class="q-answer-label">Answer from builder</label>
+            <textarea class="q-answer" rows="2" placeholder="Type the answer here…"></textarea>
+          </div>
+        </div>
+      </li>
+    </ol>
+
+The data-question-id on each <li> is what the localStorage script uses as a key.
+Use stable IDs (Q-001, Q-002, …) that match those in questions.md and open-questions.json
+so a user re-opening the report later still sees their notes attached to the right questions.
+
+Use these labels for the five groups:
+  What  — "What — the thing itself"
+  Who   — "Who — users, builders, audience"
+  Why   — "Why — decisions and rationale"
+  When  — "When — timing and lifecycle"
+  Where — "Where — environment and surface"
+
+The initial-letter pill is always literal: "W" for What/Who/Why/When/Where.
+Use the q-w-pill on each question to show its W classification in lowercase.
+
+REPORT_ID should be a unique string per review, e.g. the site hostname + review date:
+"app.example.com-2026-05-18". The localStorage scope is keyed by this so
+multiple reports opened in the same browser don't collide.
+-->
+
+  </main>
+</div>
+
+<script>
+  // Scroll-spy: highlight the nav link whose section is currently in view.
+  (function() {
+    var links = document.querySelectorAll('.sidebar a.nav-link');
+    var targets = [];
+    links.forEach(function(link) {
+      var id = link.getAttribute('data-target') || link.getAttribute('href').replace('#', '');
+      var el = document.getElementById(id);
+      if (el) targets.push({ id: id, el: el, link: link });
+    });
+
+    function setActive(id) {
+      links.forEach(function(l) {
+        var t = l.getAttribute('data-target') || l.getAttribute('href').replace('#', '');
+        l.classList.toggle('active', t === id);
+      });
+    }
+
+    if ('IntersectionObserver' in window) {
+      // Track most recently entered section above the 1/3 viewport line.
+      var visible = {};
+      var observer = new IntersectionObserver(function(entries) {
+        entries.forEach(function(entry) {
+          visible[entry.target.id] = entry.isIntersecting && entry.intersectionRatio > 0;
+        });
+        // Pick the topmost visible target in document order.
+        for (var i = 0; i < targets.length; i++) {
+          if (visible[targets[i].id]) { setActive(targets[i].id); return; }
+        }
+      }, { rootMargin: '-30% 0px -55% 0px', threshold: [0, 0.25, 0.5, 1] });
+      targets.forEach(function(t) { observer.observe(t.el); });
+    } else {
+      // Fallback for older browsers: highlight on scroll.
+      window.addEventListener('scroll', function() {
+        var y = window.scrollY + window.innerHeight * 0.3;
+        for (var i = targets.length - 1; i >= 0; i--) {
+          if (targets[i].el.offsetTop <= y) { setActive(targets[i].id); return; }
+        }
+      });
+    }
+
+    // Set initial active state
+    if (targets.length) setActive(targets[0].id);
+
+    // Mobile: close drawer after clicking a link
+    links.forEach(function(link) {
+      link.addEventListener('click', function() {
+        if (window.innerWidth <= 1024) {
+          document.querySelector('.sidebar').classList.remove('open');
+          document.querySelector('.sidebar-backdrop').classList.remove('open');
+        }
+      });
+    });
+  })();
+
+  // ---------------------------------------------------------------
+  // Question state persistence: localStorage, scoped by report ID
+  // ---------------------------------------------------------------
+  (function() {
+    var card = document.querySelector('.questions-card');
+    if (!card) return;
+
+    var reportId = card.getAttribute('data-report-id') || 'prototype-review-default';
+    var storageKey = 'prototype-review::' + reportId;
+    var saveIndicator = document.getElementById('save-indicator');
+    var indicatorTimer = null;
+
+    function loadState() {
+      try {
+        var raw = localStorage.getItem(storageKey);
+        return raw ? JSON.parse(raw) : {};
+      } catch (e) {
+        // localStorage disabled or quota exceeded; degrade silently
+        return {};
+      }
+    }
+
+    function saveState(state) {
+      try {
+        localStorage.setItem(storageKey, JSON.stringify(state));
+        flashSaved();
+      } catch (e) {
+        // Storage full or blocked; show the user
+        if (saveIndicator) {
+          saveIndicator.textContent = 'Save failed — browser storage blocked';
+          saveIndicator.style.color = 'var(--sev-blocker)';
+          saveIndicator.classList.add('visible');
+        }
+      }
+    }
+
+    function flashSaved() {
+      if (!saveIndicator) return;
+      saveIndicator.textContent = 'Saved ✓';
+      saveIndicator.style.color = '';
+      saveIndicator.classList.add('visible');
+      if (indicatorTimer) clearTimeout(indicatorTimer);
+      indicatorTimer = setTimeout(function() {
+        saveIndicator.classList.remove('visible');
+      }, 1500);
+    }
+
+    // Find all question items
+    var items = card.querySelectorAll('li[data-question-id]');
+    if (!items.length) return;
+
+    var state = loadState();
+
+    // Hydrate: apply saved state on load
+    items.forEach(function(li) {
+      var qid = li.getAttribute('data-question-id');
+      var entry = state[qid] || {};
+      var checkbox = li.querySelector('.q-check');
+      var textarea = li.querySelector('.q-answer');
+
+      if (entry.answered && checkbox) {
+        checkbox.checked = true;
+        li.classList.add('is-answered');
+      }
+      if (entry.note && textarea) {
+        textarea.value = entry.note;
+        textarea.classList.add('has-content');
+      }
+    });
+
+    // Helpers to update a single question's state
+    function updateAnswered(qid, li, checked) {
+      var s = loadState();
+      s[qid] = s[qid] || {};
+      s[qid].answered = checked;
+      s[qid].updatedAt = new Date().toISOString();
+      saveState(s);
+      li.classList.toggle('is-answered', checked);
+    }
+
+    function updateNote(qid, textarea) {
+      var s = loadState();
+      s[qid] = s[qid] || {};
+      var val = textarea.value;
+      if (val && val.trim().length > 0) {
+        s[qid].note = val;
+        textarea.classList.add('has-content');
+      } else {
+        delete s[qid].note;
+        textarea.classList.remove('has-content');
+      }
+      s[qid].updatedAt = new Date().toISOString();
+      saveState(s);
+    }
+
+    // Wire up listeners
+    items.forEach(function(li) {
+      var qid = li.getAttribute('data-question-id');
+      var checkbox = li.querySelector('.q-check');
+      var textarea = li.querySelector('.q-answer');
+
+      if (checkbox) {
+        checkbox.addEventListener('change', function() {
+          updateAnswered(qid, li, checkbox.checked);
+        });
+      }
+      if (textarea) {
+        // Save on blur to avoid hammering localStorage on every keystroke,
+        // plus a debounced save while typing so notes aren't lost on a crash.
+        var debounceTimer = null;
+        textarea.addEventListener('input', function() {
+          if (debounceTimer) clearTimeout(debounceTimer);
+          debounceTimer = setTimeout(function() {
+            updateNote(qid, textarea);
+          }, 600);
+        });
+        textarea.addEventListener('blur', function() {
+          if (debounceTimer) clearTimeout(debounceTimer);
+          updateNote(qid, textarea);
+        });
+      }
+    });
+
+    // Clear-all button
+    var clearBtn = document.getElementById('clear-btn');
+    if (clearBtn) {
+      clearBtn.addEventListener('click', function() {
+        var hasState = Object.keys(loadState()).length > 0;
+        if (!hasState) {
+          // Nothing to clear; mild nudge
+          if (saveIndicator) {
+            saveIndicator.textContent = 'Nothing saved yet';
+            saveIndicator.classList.add('visible');
+            setTimeout(function() { saveIndicator.classList.remove('visible'); }, 1500);
+          }
+          return;
+        }
+        if (!confirm('Clear all your checkmarks and notes for this report? This cannot be undone.')) return;
+        try {
+          localStorage.removeItem(storageKey);
+        } catch (e) { /* ignore */ }
+        items.forEach(function(li) {
+          var checkbox = li.querySelector('.q-check');
+          var textarea = li.querySelector('.q-answer');
+          if (checkbox) checkbox.checked = false;
+          if (textarea) {
+            textarea.value = '';
+            textarea.classList.remove('has-content');
+          }
+          li.classList.remove('is-answered');
+        });
+        if (saveIndicator) {
+          saveIndicator.textContent = 'Cleared';
+          saveIndicator.classList.add('visible');
+          setTimeout(function() { saveIndicator.classList.remove('visible'); }, 1500);
+        }
+      });
+    }
+  })();
+</script>
+
+</body>
+</html>

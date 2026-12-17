@@ -1,0 +1,5 @@
+.DS_Store
+.harness-backup-*/
+__pycache__/
+*.pyc
+.venv/

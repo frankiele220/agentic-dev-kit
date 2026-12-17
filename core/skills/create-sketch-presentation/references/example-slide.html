@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>What Is An Agent? — Presentation</title>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600;700&family=Caveat+Brush&family=Architects+Daughter&family=Permanent+Marker&family=Indie+Flower&family=Kalam:wght@400;700&family=Patrick+Hand&family=Gochi+Hand&display=swap" rel="stylesheet">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --font: 'Caveat', cursive;
+  --bg:        #18181b;
+  --paper:     #faf6f0;
+  --ribbon:    #f5f0e8;
+  --ink:       #1e1e1e;
+  --ink2:      #444;
+  --ink-muted: #777;
+  --dash-col:  #999;
+  --step-bg:   #f5f0e8;
+  --accent1:   #e8833a;
+  --accent2:   #4a8fd4;
+  --accent3:   #d4b84a;
+  --accent4:   #4caf7a;
+  --accent5:   #d4527a;
+  --accent6:   #7b5ea7;
+  --card-blue:   #e8f0f8;
+  --card-orange: #fef3e8;
+  --card-yellow: #fefce8;
+  --card-green:  #eaf6ec;
+  --card-pink:   #fde8f0;
+  --card-purple: #f0ecfe;
+  --line-color:  rgba(180,160,130,0.09);
+  --shadow:      rgba(0,0,0,0.12);
+  --nav-border:  #555;
+  --nav-color:   #ccc;
+  --nav-active-bg: #fff;
+  --nav-active-color: #111;
+}
+
+body {
+  background: var(--bg);
+  font-family: var(--font);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  transition: background 0.35s;
+}
+
+/* ── Toolbar (two rows) ── */
+.toolbar {
+  width: 80%;
+  max-width: 1200px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.bar-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  align-items: center;
+  justify-content: center;
+}
+.bar-label {
+  font-family: 'Caveat', cursive;
+  font-size: 13px;
+  color: #666;
+  margin-right: 4px;
+  white-space: nowrap;
+}
+.pill-btn {
+  padding: 4px 14px;
+  border-radius: 20px;
+  border: 1.5px solid var(--nav-border);
+  background: transparent;
+  color: var(--nav-color);
+  font-size: 13px;
+  cursor: pointer;
+  transition: all 0.2s;
+  white-space: nowrap;
+}
+.pill-btn:hover { border-color: #aaa; color: #fff; }
+.pill-btn.active { background: var(--nav-active-bg); color: var(--nav-active-color); border-color: var(--nav-active-bg); }
+
+/* theme preview swatch inside button */
+.pill-btn .swatch {
+  display: inline-block;
+  width: 10px; height: 10px;
+  border-radius: 50%;
+  margin-right: 5px;
+  vertical-align: middle;
+  border: 1px solid rgba(255,255,255,0.25);
+}
+
+/* ── Stage ── */
+.stage {
+  width: 80%;
+  max-width: 1200px;
+  aspect-ratio: 16 / 9;
+  position: relative;
+  overflow: hidden;
+  border-radius: 10px;
+  box-shadow: 0 24px 72px rgba(0,0,0,0.6);
+}
+
+.slide {
+  position: absolute;
+  inset: 0;
+  background: var(--paper);
+  background-image: repeating-linear-gradient(0deg, transparent, transparent 31px, var(--line-color) 31px, var(--line-color) 32px);
+  padding: 5% 6%;
+  display: none;
+  flex-direction: column;
+  overflow: hidden;
+  transition: background 0.35s;
+}
+.slide.active { display: flex; }
+
+.slide.enter-right { animation: slideInRight 0.38s cubic-bezier(.4,0,.2,1) both; }
+.slide.enter-left  { animation: slideInLeft  0.38s cubic-bezier(.4,0,.2,1) both; }
+.slide.exit-left   { animation: slideOutLeft  0.38s cubic-bezier(.4,0,.2,1) both; }
+.slide.exit-right  { animation: slideOutRight 0.38s cubic-bezier(.4,0,.2,1) both; }
+@keyframes slideInRight  { from { transform: translateX(100%); } to { transform: translateX(0); } }
+@keyframes slideInLeft   { from { transform: translateX(-100%); } to { transform: translateX(0); } }
+@keyframes slideOutLeft  { from { transform: translateX(0); } to { transform: translateX(-100%); } }
+@keyframes slideOutRight { from { transform: translateX(0); } to { transform: translateX(100%); } }
+
+/* ── Banner ── */
+.banner {
+  display: flex; align-items: center; justify-content: center;
+  gap: 2%; flex-shrink: 0; margin-bottom: 3%;
+}
+.banner-ribbon {
+  flex: 1;
+  background: var(--ribbon);
+  border: 2.5px solid var(--ink);
+  clip-path: polygon(0 0, 100% 0, 96% 50%, 100% 100%, 0 100%, 4% 50%);
+  display: flex; align-items: center; justify-content: center;
+  padding: 2% 8%;
+  box-shadow: 3px 3px 0 var(--shadow);
+  transition: background 0.35s, border-color 0.35s;
+}
+.banner h1 {
+  font-family: inherit;
+  font-size: clamp(1.4rem, 3.5vw, 2.8rem);
+  color: var(--ink); letter-spacing: 0.04em; white-space: nowrap; font-weight: 700;
+}
+.burst { font-size: clamp(1rem, 2.2vw, 1.8rem); color: var(--ink); flex-shrink: 0; }
+
+/* ── Formula ── */
+.formula {
+  text-align: center; font-size: clamp(1rem, 2.5vw, 1.9rem);
+  color: var(--ink); font-weight: 600; margin-bottom: 1%;
+}
+.underline-bar {
+  width: 75%; height: 3px;
+  background: var(--accent1);
+  margin: 0 auto 3%; border-radius: 2px;
+  transition: background 0.35s;
+}
+
+/* ── Cards ── */
+.cards { display: flex; gap: 2.5%; flex: 1; min-height: 0; }
+.card {
+  flex: 1; border: 2.5px solid var(--ink); border-radius: 6px;
+  padding: 4% 3%; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 6%;
+  box-shadow: 4px 4px 0 var(--shadow);
+  transition: background 0.35s, border-color 0.35s;
+}
+.card.blue   { background: var(--card-blue); }
+.card.orange { background: var(--card-orange); }
+.card.yellow { background: var(--card-yellow); }
+.card.green  { background: var(--card-green); }
+.card.pink   { background: var(--card-pink); }
+.card.purple { background: var(--card-purple); }
+
+.card-title {
+  font-family: inherit; font-size: clamp(1rem, 2.4vw, 2rem);
+  color: var(--ink); text-align: center; font-weight: 700; padding-bottom: 4%;
+}
+.card-title.u-blue   { border-bottom: 3px solid var(--accent2); }
+.card-title.u-orange { border-bottom: 3px solid var(--accent1); }
+.card-title.u-yellow { border-bottom: 3px solid var(--accent3); }
+.card-title.u-green  { border-bottom: 3px solid var(--accent4); }
+.card-title.u-pink   { border-bottom: 3px solid var(--accent5); }
+.card-title.u-purple { border-bottom: 3px solid var(--accent6); }
+
+.card-icon { font-size: clamp(2rem, 5vw, 4rem); line-height: 1; }
+.card-desc { font-size: clamp(0.75rem, 1.5vw, 1.2rem); color: var(--ink2); text-align: center; line-height: 1.35; }
+
+/* ── Connector ── */
+.connector {
+  display: flex; align-items: center; gap: 1%;
+  color: var(--dash-col); font-size: clamp(0.65rem, 1.3vw, 1.05rem);
+  font-style: italic; margin: 2% 0 1.5%; flex-shrink: 0;
+}
+.dash { flex: 1; border-top: 2px dashed var(--dash-col); }
+
+/* ── Bottom note ── */
+.bottom-note {
+  text-align: center; font-size: clamp(0.85rem, 1.8vw, 1.4rem);
+  color: var(--ink); font-weight: 600; flex-shrink: 0;
+}
+.bottom-note em { font-style: italic; }
+.muted { font-size: clamp(0.65rem, 1.2vw, 1rem); color: var(--ink-muted); font-style: italic; font-weight: 400; margin-left: 1%; }
+
+/* ── Slide 2 ── */
+.two-col { display: flex; gap: 3%; flex: 1; min-height: 0; }
+.col { display: flex; flex-direction: column; gap: 3%; flex: 1; }
+.step-row {
+  display: flex; align-items: center; gap: 3%;
+  background: var(--step-bg); border: 2px solid var(--ink); border-radius: 6px;
+  padding: 3% 4%; box-shadow: 3px 3px 0 var(--shadow); flex: 1;
+  transition: background 0.35s;
+}
+.step-num { font-size: clamp(1.2rem, 2.8vw, 2.2rem); font-weight: 700; color: var(--accent1); flex-shrink: 0; min-width: 1.8em; text-align: center; }
+.step-title { font-size: clamp(0.8rem, 1.8vw, 1.4rem); font-weight: 700; color: var(--ink); }
+.step-sub { font-size: clamp(0.65rem, 1.3vw, 1.05rem); color: var(--ink2); margin-top: 2%; line-height: 1.3; }
+.divider-label { writing-mode: vertical-lr; font-size: clamp(0.7rem, 1.3vw, 1rem); color: var(--ink-muted); font-style: italic; display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+.v-dash { flex: 1; border-left: 2px dashed var(--dash-col); margin: 0 auto; }
+
+/* ── Nav bar ── */
+.nav-bar {
+  width: 80%; max-width: 1200px;
+  display: flex; align-items: center; justify-content: center;
+  gap: 16px; margin-top: 16px;
+}
+.nav-btn {
+  background: transparent; border: 1.5px solid var(--nav-border);
+  color: var(--nav-color); border-radius: 6px; padding: 7px 18px;
+  font-family: var(--font); font-size: 16px; cursor: pointer;
+  transition: all 0.2s; letter-spacing: 0.03em;
+}
+.nav-btn:hover:not(:disabled) { background: #333; color: #fff; border-color: #aaa; }
+.nav-btn:disabled { opacity: 0.3; cursor: default; }
+
+.slide-dots { display: flex; gap: 8px; align-items: center; }
+.dot {
+  width: 28px; height: 28px; border-radius: 50%;
+  border: 1.5px solid var(--nav-border); background: transparent;
+  color: #888; font-size: 13px; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.2s; font-family: var(--font);
+}
+.dot:hover { border-color: #aaa; color: #fff; }
+.dot.active { background: var(--nav-active-bg); color: var(--nav-active-color); border-color: var(--nav-active-bg); }
+
+.slide-counter { color: #666; font-family: var(--font); font-size: 15px; min-width: 60px; text-align: center; }
+
+/* ── Corner doodles ── */
+.cd { position: absolute; opacity: 0.12; font-size: clamp(1rem, 2vw, 1.8rem); pointer-events: none; color: var(--ink); }
+.cd.tl { top: 2%; left: 2%; } .cd.tr { top: 2%; right: 2%; }
+.cd.bl { bottom: 2%; left: 2%; } .cd.br { bottom: 2%; right: 2%; }
+</style>
+</head>
+<body>
+
+<div class="toolbar">
+  <!-- Font row -->
+  <div class="bar-row" id="fontBar">
+    <span class="bar-label">✏️ Font:</span>
+    <button class="pill-btn active" data-font="'Caveat', cursive">Caveat</button>
+    <button class="pill-btn" data-font="'Kalam', cursive">Kalam</button>
+    <button class="pill-btn" data-font="'Patrick Hand', cursive">Patrick Hand</button>
+    <button class="pill-btn" data-font="'Gochi Hand', cursive">Gochi Hand</button>
+    <button class="pill-btn" data-font="'Indie Flower', cursive">Indie Flower</button>
+    <button class="pill-btn" data-font="'Architects Daughter', cursive">Architects Daughter</button>
+    <button class="pill-btn" data-font="'Permanent Marker', cursive">Permanent Marker</button>
+  </div>
+  <!-- Theme row -->
+  <div class="bar-row" id="themeBar">
+    <span class="bar-label">🎨 Theme:</span>
+    <button class="pill-btn active" data-theme="notebook"><span class="swatch" style="background:#faf6f0"></span>Notebook</button>
+    <button class="pill-btn" data-theme="nightboard"><span class="swatch" style="background:#1e2a3a"></span>Night Board</button>
+    <button class="pill-btn" data-theme="sakura"><span class="swatch" style="background:#fff0f5"></span>Sakura</button>
+    <button class="pill-btn" data-theme="forest"><span class="swatch" style="background:#f0f7ec"></span>Forest</button>
+    <button class="pill-btn" data-theme="sunset"><span class="swatch" style="background:#fff8f0"></span>Sunset</button>
+    <button class="pill-btn" data-theme="slate"><span class="swatch" style="background:#f2f4f7"></span>Slate</button>
+    <button class="pill-btn" data-theme="midnight"><span class="swatch" style="background:#0f0f1a"></span>Midnight</button>
+    <button class="pill-btn" data-theme="sepia"><span class="swatch" style="background:#f5ecd7"></span>Sepia</button>
+  </div>
+</div>
+
+<!-- Stage -->
+<div class="stage" id="stage">
+
+  <!-- SLIDE 1 -->
+  <div class="slide active" id="slide-1">
+    <span class="cd tl">✦</span><span class="cd tr">✦</span>
+    <span class="cd bl">✦</span><span class="cd br">✦</span>
+    <div class="banner">
+      <span class="burst">≺</span>
+      <div class="banner-ribbon"><h1>WHAT IS AN AGENT?</h1></div>
+      <span class="burst">≻</span>
+    </div>
+    <div class="formula">agent = LLM + tools + agentic loop</div>
+    <div class="underline-bar"></div>
+    <div class="cards">
+      <div class="card blue">
+        <div class="card-title u-blue">LLM</div>
+        <div class="card-icon">🧠</div>
+        <div class="card-desc">the brain —<br><em>Claude, GPT, Gemini</em></div>
+      </div>
+      <div class="card orange">
+        <div class="card-title u-orange">TOOLS</div>
+        <div class="card-icon">🔧</div>
+        <div class="card-desc">functions it can call</div>
+      </div>
+      <div class="card yellow">
+        <div class="card-title u-yellow">AGENTIC LOOP</div>
+        <div class="card-icon">🔄</div>
+        <div class="card-desc">think, act, observe, repeat</div>
+      </div>
+    </div>
+    <div class="connector">
+      <div class="dash"></div>
+      <span>→ formalized as ReAct (Princeton + Google, 2022) ←</span>
+      <div class="dash"></div>
+    </div>
+    <div class="bottom-note"><em>Claude is always an agent</em><span class="muted">↖ the atomic design unit</span></div>
+  </div>
+
+  <!-- SLIDE 2 -->
+  <div class="slide" id="slide-2">
+    <span class="cd tl">✦</span><span class="cd tr">✦</span>
+    <span class="cd bl">✦</span><span class="cd br">✦</span>
+    <div class="banner">
+      <span class="burst">≺</span>
+      <div class="banner-ribbon"><h1>HOW THE LOOP WORKS</h1></div>
+      <span class="burst">≻</span>
+    </div>
+    <div class="two-col">
+      <div class="col">
+        <div class="step-row">
+          <div class="step-num">①</div>
+          <div class="step-body">
+            <div class="step-title">THINK</div>
+            <div class="step-sub">LLM reads task + context,<br>decides what to do next</div>
+          </div>
+        </div>
+        <div class="step-row">
+          <div class="step-num">②</div>
+          <div class="step-body">
+            <div class="step-title">ACT</div>
+            <div class="step-sub">Calls a tool — search, code,<br>API, file write, etc.</div>
+          </div>
+        </div>
+      </div>
+      <div class="divider-label">
+        <div class="v-dash"></div>
+        <span style="white-space:nowrap; font-size: clamp(0.6rem, 1.1vw, 0.9rem);">repeat until done</span>
+        <div class="v-dash"></div>
+      </div>
+      <div class="col">
+        <div class="step-row">
+          <div class="step-num">③</div>
+          <div class="step-body">
+            <div class="step-title">OBSERVE</div>
+            <div class="step-sub">Tool result fed back into<br>the model's context window</div>
+          </div>
+        </div>
+        <div class="step-row">
+          <div class="step-num">④</div>
+          <div class="step-body">
+            <div class="step-title">REPEAT</div>
+            <div class="step-sub">Loop runs until goal is met<br>or max steps reached</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="connector">
+      <div class="dash"></div>
+      <span>→ this pattern is called ReAct: Reasoning + Acting ←</span>
+      <div class="dash"></div>
+    </div>
+    <div class="bottom-note"><em>tools</em> are the hands; the <em>LLM</em> is the brain</div>
+  </div>
+
+  <!-- SLIDE 3 -->
+  <div class="slide" id="slide-3">
+    <span class="cd tl">✦</span><span class="cd tr">✦</span>
+    <span class="cd bl">✦</span><span class="cd br">✦</span>
+    <div class="banner">
+      <span class="burst">≺</span>
+      <div class="banner-ribbon"><h1>WHY DOES THIS MATTER?</h1></div>
+      <span class="burst">≻</span>
+    </div>
+    <div class="cards" style="flex:1; margin-bottom:2%;">
+      <div class="card green">
+        <div class="card-title u-green">AUTOMATION</div>
+        <div class="card-icon">⚡</div>
+        <div class="card-desc">Multi-step workflows run<br>without human hand-holding</div>
+      </div>
+      <div class="card pink">
+        <div class="card-title u-pink">ADAPTABILITY</div>
+        <div class="card-icon">🌿</div>
+        <div class="card-desc">Adjusts plan mid-task<br>based on new observations</div>
+      </div>
+      <div class="card purple">
+        <div class="card-title u-purple">SCALABILITY</div>
+        <div class="card-icon">🚀</div>
+        <div class="card-desc">Parallel agents tackle<br>complex tasks at scale</div>
+      </div>
+    </div>
+    <div class="bottom-note"><em>The future of software = orchestrated agents</em></div>
+  </div>
+
+</div>
+
+<!-- Nav -->
+<div class="nav-bar">
+  <button class="nav-btn" id="prevBtn" onclick="navigate(-1)" disabled>← Prev</button>
+  <div class="slide-dots" id="dots"></div>
+  <span class="slide-counter" id="counter">1 / 3</span>
+  <button class="nav-btn" id="nextBtn" onclick="navigate(1)">Next →</button>
+</div>
+
+<script>
+const TOTAL = 3;
+let current = 1, animating = false;
+
+// Build dots
+const dotsEl = document.getElementById('dots');
+for (let i = 1; i <= TOTAL; i++) {
+  const d = document.createElement('button');
+  d.className = 'dot' + (i === 1 ? ' active' : '');
+  d.textContent = i;
+  d.onclick = () => goTo(i);
+  dotsEl.appendChild(d);
+}
+
+function updateNav() {
+  document.getElementById('prevBtn').disabled = current === 1;
+  document.getElementById('nextBtn').disabled = current === TOTAL;
+  document.getElementById('counter').textContent = current + ' / ' + TOTAL;
+  document.querySelectorAll('.dot').forEach((d, i) => d.classList.toggle('active', i + 1 === current));
+}
+
+function goTo(next) {
+  if (animating || next === current || next < 1 || next > TOTAL) return;
+  animating = true;
+  const dir = next > current ? 'left' : 'right';
+  const oldSlide = document.getElementById('slide-' + current);
+  const newSlide = document.getElementById('slide-' + next);
+  oldSlide.classList.add('exit-' + dir);
+  newSlide.style.display = 'flex';
+  newSlide.classList.add('enter-' + (dir === 'left' ? 'right' : 'left'));
+  oldSlide.addEventListener('animationend', () => {
+    oldSlide.style.display = 'none';
+    oldSlide.classList.remove('active', 'exit-left', 'exit-right');
+    newSlide.classList.remove('enter-left', 'enter-right');
+    newSlide.classList.add('active');
+    current = next; updateNav(); animating = false;
+  }, { once: true });
+}
+
+function navigate(dir) { goTo(current + dir); }
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight' || e.key === 'ArrowDown') navigate(1);
+  if (e.key === 'ArrowLeft'  || e.key === 'ArrowUp')   navigate(-1);
+});
+
+// ── Font picker ──
+document.getElementById('fontBar').querySelectorAll('.pill-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#fontBar .pill-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const f = btn.dataset.font;
+    document.documentElement.style.setProperty('--font', f);
+    document.querySelectorAll('.slide, .nav-btn, .dot, .slide-counter').forEach(el => el.style.fontFamily = f);
+  });
+});
+
+// ── Theme definitions ──
+const themes = {
+  notebook: {
+    '--bg':          '#18181b',
+    '--paper':       '#faf6f0',
+    '--ribbon':      '#f5f0e8',
+    '--ink':         '#1e1e1e',
+    '--ink2':        '#444',
+    '--ink-muted':   '#777',
+    '--dash-col':    '#999',
+    '--step-bg':     '#f5f0e8',
+    '--accent1':     '#e8833a',
+    '--accent2':     '#4a8fd4',
+    '--accent3':     '#d4b84a',
+    '--accent4':     '#4caf7a',
+    '--accent5':     '#d4527a',
+    '--accent6':     '#7b5ea7',
+    '--card-blue':   '#e8f0f8',
+    '--card-orange': '#fef3e8',
+    '--card-yellow': '#fefce8',
+    '--card-green':  '#eaf6ec',
+    '--card-pink':   '#fde8f0',
+    '--card-purple': '#f0ecfe',
+    '--line-color':  'rgba(180,160,130,0.09)',
+    '--shadow':      'rgba(0,0,0,0.12)',
+    '--nav-border':  '#555',
+    '--nav-color':   '#ccc',
+    '--nav-active-bg':    '#fff',
+    '--nav-active-color': '#111',
+  },
+  nightboard: {
+    '--bg':          '#0d1117',
+    '--paper':       '#1e2a3a',
+    '--ribbon':      '#16202e',
+    '--ink':         '#e8f4fd',
+    '--ink2':        '#a0c4d8',
+    '--ink-muted':   '#6a8fa8',
+    '--dash-col':    '#4a7a99',
+    '--step-bg':     '#162130',
+    '--accent1':     '#38bdf8',
+    '--accent2':     '#818cf8',
+    '--accent3':     '#fbbf24',
+    '--accent4':     '#34d399',
+    '--accent5':     '#f472b6',
+    '--accent6':     '#a78bfa',
+    '--card-blue':   '#1e3a54',
+    '--card-orange': '#2a2318',
+    '--card-yellow': '#2a2510',
+    '--card-green':  '#1a2e22',
+    '--card-pink':   '#2e1a24',
+    '--card-purple': '#1e1a30',
+    '--line-color':  'rgba(100,160,220,0.07)',
+    '--shadow':      'rgba(0,0,0,0.4)',
+    '--nav-border':  '#334',
+    '--nav-color':   '#88a',
+    '--nav-active-bg':    '#38bdf8',
+    '--nav-active-color': '#001',
+  },
+  sakura: {
+    '--bg':          '#2d1a22',
+    '--paper':       '#fff0f5',
+    '--ribbon':      '#ffe0ec',
+    '--ink':         '#3d1a28',
+    '--ink2':        '#7a3a50',
+    '--ink-muted':   '#b07088',
+    '--dash-col':    '#d4a0b0',
+    '--step-bg':     '#ffe8f0',
+    '--accent1':     '#e8527a',
+    '--accent2':     '#c45090',
+    '--accent3':     '#f0a060',
+    '--accent4':     '#60b878',
+    '--accent5':     '#a060d0',
+    '--accent6':     '#5080c8',
+    '--card-blue':   '#f0e8ff',
+    '--card-orange': '#fff0e0',
+    '--card-yellow': '#fff8e0',
+    '--card-green':  '#e8f8ec',
+    '--card-pink':   '#ffe0ee',
+    '--card-purple': '#f0e0ff',
+    '--line-color':  'rgba(220,150,180,0.1)',
+    '--shadow':      'rgba(200,100,130,0.15)',
+    '--nav-border':  '#c07090',
+    '--nav-color':   '#f0b0c8',
+    '--nav-active-bg':    '#e8527a',
+    '--nav-active-color': '#fff',
+  },
+  forest: {
+    '--bg':          '#1a2414',
+    '--paper':       '#f0f7ec',
+    '--ribbon':      '#e0f0d8',
+    '--ink':         '#1a2e14',
+    '--ink2':        '#3a5830',
+    '--ink-muted':   '#6a8860',
+    '--dash-col':    '#8aaa78',
+    '--step-bg':     '#e4f0dc',
+    '--accent1':     '#5a9a40',
+    '--accent2':     '#3880a0',
+    '--accent3':     '#c8a830',
+    '--accent4':     '#38a868',
+    '--accent5':     '#c85858',
+    '--accent6':     '#7858b8',
+    '--card-blue':   '#deeef8',
+    '--card-orange': '#f8f0d8',
+    '--card-yellow': '#f8f4d8',
+    '--card-green':  '#d8f0d8',
+    '--card-pink':   '#f8d8e8',
+    '--card-purple': '#ead8f8',
+    '--line-color':  'rgba(80,140,60,0.08)',
+    '--shadow':      'rgba(30,70,20,0.14)',
+    '--nav-border':  '#4a7040',
+    '--nav-color':   '#a0c890',
+    '--nav-active-bg':    '#5a9a40',
+    '--nav-active-color': '#fff',
+  },
+  sunset: {
+    '--bg':          '#1a0e08',
+    '--paper':       '#fff8f0',
+    '--ribbon':      '#fff0e0',
+    '--ink':         '#2a1408',
+    '--ink2':        '#6a3820',
+    '--ink-muted':   '#aa7858',
+    '--dash-col':    '#cc9878',
+    '--step-bg':     '#fff0e0',
+    '--accent1':     '#e85820',
+    '--accent2':     '#e8a020',
+    '--accent3':     '#e87020',
+    '--accent4':     '#40a870',
+    '--accent5':     '#d03060',
+    '--accent6':     '#8848c8',
+    '--card-blue':   '#e8f4ff',
+    '--card-orange': '#fff0d8',
+    '--card-yellow': '#fff8d0',
+    '--card-green':  '#e8f8ec',
+    '--card-pink':   '#ffe0e8',
+    '--card-purple': '#f0e0ff',
+    '--line-color':  'rgba(220,120,60,0.08)',
+    '--shadow':      'rgba(180,80,20,0.15)',
+    '--nav-border':  '#884428',
+    '--nav-color':   '#ffc890',
+    '--nav-active-bg':    '#e85820',
+    '--nav-active-color': '#fff',
+  },
+  slate: {
+    '--bg':          '#1e2228',
+    '--paper':       '#f2f4f7',
+    '--ribbon':      '#e8ecf2',
+    '--ink':         '#1a2030',
+    '--ink2':        '#445060',
+    '--ink-muted':   '#788898',
+    '--dash-col':    '#aabbc8',
+    '--step-bg':     '#e8ecf2',
+    '--accent1':     '#3a78c8',
+    '--accent2':     '#5a50d0',
+    '--accent3':     '#e8a030',
+    '--accent4':     '#28a868',
+    '--accent5':     '#d03070',
+    '--accent6':     '#8050b8',
+    '--card-blue':   '#dde8f8',
+    '--card-orange': '#f8f0dd',
+    '--card-yellow': '#f8f4dd',
+    '--card-green':  '#ddf4e8',
+    '--card-pink':   '#f8ddee',
+    '--card-purple': '#eeddff',
+    '--line-color':  'rgba(100,120,150,0.07)',
+    '--shadow':      'rgba(30,40,60,0.12)',
+    '--nav-border':  '#445566',
+    '--nav-color':   '#aabbcc',
+    '--nav-active-bg':    '#3a78c8',
+    '--nav-active-color': '#fff',
+  },
+  midnight: {
+    '--bg':          '#050508',
+    '--paper':       '#0f0f1a',
+    '--ribbon':      '#0a0a14',
+    '--ink':         '#c8d8f8',
+    '--ink2':        '#8090b8',
+    '--ink-muted':   '#505878',
+    '--dash-col':    '#303858',
+    '--step-bg':     '#0a0a18',
+    '--accent1':     '#6060f8',
+    '--accent2':     '#40a8f8',
+    '--accent3':     '#f8d040',
+    '--accent4':     '#40e890',
+    '--accent5':     '#f840a0',
+    '--accent6':     '#c040f8',
+    '--card-blue':   '#0a1828',
+    '--card-orange': '#1a1008',
+    '--card-yellow': '#181408',
+    '--card-green':  '#081810',
+    '--card-pink':   '#180810',
+    '--card-purple': '#100818',
+    '--line-color':  'rgba(80,80,180,0.08)',
+    '--shadow':      'rgba(0,0,0,0.6)',
+    '--nav-border':  '#222240',
+    '--nav-color':   '#6068a0',
+    '--nav-active-bg':    '#6060f8',
+    '--nav-active-color': '#fff',
+  },
+  sepia: {
+    '--bg':          '#1a1408',
+    '--paper':       '#f5ecd7',
+    '--ribbon':      '#ede0c4',
+    '--ink':         '#2c1e08',
+    '--ink2':        '#5a4020',
+    '--ink-muted':   '#9a7848',
+    '--dash-col':    '#b89868',
+    '--step-bg':     '#ede0c4',
+    '--accent1':     '#a86820',
+    '--accent2':     '#507898',
+    '--accent3':     '#c89828',
+    '--accent4':     '#508848',
+    '--accent5':     '#a83848',
+    '--accent6':     '#685898',
+    '--card-blue':   '#dde8ee',
+    '--card-orange': '#f5e8d0',
+    '--card-yellow': '#f5f0d0',
+    '--card-green':  '#ddeedd',
+    '--card-pink':   '#f0dde4',
+    '--card-purple': '#e8ddf5',
+    '--line-color':  'rgba(120,80,20,0.08)',
+    '--shadow':      'rgba(80,40,10,0.18)',
+    '--nav-border':  '#705028',
+    '--nav-color':   '#c8a868',
+    '--nav-active-bg':    '#a86820',
+    '--nav-active-color': '#fff',
+  },
+};
+
+function applyTheme(name) {
+  const t = themes[name];
+  const root = document.documentElement;
+  Object.entries(t).forEach(([k, v]) => root.style.setProperty(k, v));
+}
+
+document.getElementById('themeBar').querySelectorAll('.pill-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#themeBar .pill-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    applyTheme(btn.dataset.theme);
+  });
+});
+
+updateNav();
+</script>
+</body>
+</html>

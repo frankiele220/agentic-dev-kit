@@ -1,0 +1,11 @@
+{
+  "name": "agentic-dev-kit",
+  "owner": { "name": "Loc Le" },
+  "plugins": [
+    {
+      "name": "progress-band",
+      "source": "./core/mods/progress-band",
+      "description": "A live card above the prompt: the plan's steps with role icons, running subagents and background jobs with elapsed time"
+    }
+  ]
+}

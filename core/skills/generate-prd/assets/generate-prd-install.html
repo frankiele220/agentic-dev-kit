@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>generate-prd · Setup</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --ink:#1B3A8C;--yellow:#38B6E8;--paper:#F0F7FD;
+  --bg:#F8FAFC;--border:#E2E8F0;--muted:#64748B;
+  --green:#059669;--red:#DC2626;--amber:#D97706;
+}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:#1e293b;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:40px 20px 80px}
+h1,h2,h3{font-family:'Plus Jakarta Sans',sans-serif}
+
+/* ── Header ── */
+.header{display:flex;align-items:center;gap:12px;margin-bottom:40px;width:100%;max-width:640px}
+.logo{width:36px;height:36px;background:var(--ink);border-radius:8px;display:flex;align-items:center;justify-content:center;color:#fff;font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;font-size:14px}
+.header-title{font-size:15px;font-weight:700;color:var(--ink)}
+.header-sub{font-size:12px;color:var(--muted)}
+
+/* ── Progress ── */
+.progress{display:flex;align-items:center;gap:0;margin-bottom:36px;width:100%;max-width:640px}
+.step-dot{width:28px;height:28px;border-radius:50%;background:#fff;border:2px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:var(--muted);flex-shrink:0;transition:all .2s}
+.step-dot.active{background:var(--ink);border-color:var(--ink);color:#fff}
+.step-dot.done{background:var(--green);border-color:var(--green);color:#fff}
+.step-line{flex:1;height:2px;background:var(--border);transition:background .2s}
+.step-line.done{background:var(--green)}
+.step-label{font-size:11px;color:var(--muted);margin-top:6px;text-align:center;white-space:nowrap}
+.progress-wrap{display:flex;flex-direction:column;align-items:center;flex:1}
+.progress-wrap:first-child{align-items:flex-start}
+.progress-wrap:last-child{align-items:flex-end}
+
+/* ── Card ── */
+.card{background:#fff;border:1px solid var(--border);border-radius:14px;padding:36px 40px;width:100%;max-width:640px;box-shadow:0 2px 16px rgba(0,0,0,.05)}
+.card h2{font-size:22px;font-weight:800;color:var(--ink);margin-bottom:8px}
+.card .lead{font-size:14px;color:var(--muted);line-height:1.65;margin-bottom:28px}
+
+/* ── Choice buttons ── */
+.choice-group{display:flex;flex-direction:column;gap:12px;margin-bottom:28px}
+.choice-btn{display:flex;align-items:flex-start;gap:14px;padding:16px 18px;border:2px solid var(--border);border-radius:10px;cursor:pointer;background:#fff;text-align:left;transition:all .15s;width:100%}
+.choice-btn:hover{border-color:var(--yellow);background:var(--paper)}
+.choice-btn.selected{border-color:var(--ink);background:var(--paper)}
+.choice-icon{font-size:22px;flex-shrink:0;margin-top:1px}
+.choice-title{font-family:'Plus Jakarta Sans',sans-serif;font-size:14px;font-weight:700;color:#1e293b;margin-bottom:3px}
+.choice-desc{font-size:12px;color:var(--muted);line-height:1.5}
+
+/* ── SQL block ── */
+.sql-block{background:#0F172A;border-radius:10px;padding:18px 20px;margin-bottom:20px;position:relative}
+.sql-block pre{color:#93C5FD;font-family:'JetBrains Mono','Courier New',monospace;font-size:12px;line-height:1.7;overflow-x:auto;white-space:pre}
+.copy-btn{position:absolute;top:10px;right:10px;padding:4px 10px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.15);border-radius:6px;color:#cbd5e1;font-size:11px;cursor:pointer;transition:all .15s}
+.copy-btn:hover{background:rgba(255,255,255,.2)}
+.copy-btn.copied{background:rgba(5,150,105,.3);border-color:#059669;color:#6ee7b7}
+
+/* ── Form fields ── */
+.field{margin-bottom:18px}
+.field label{display:block;font-size:12px;font-weight:600;color:#374151;margin-bottom:6px}
+.field input{width:100%;padding:10px 12px;border:1.5px solid var(--border);border-radius:8px;font-size:13px;font-family:inherit;transition:border .15s}
+.field input:focus{outline:none;border-color:var(--ink)}
+.field .hint{font-size:11px;color:var(--muted);margin-top:5px;line-height:1.5}
+
+/* ── Buttons ── */
+.btn{padding:10px 22px;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;border:none;transition:all .15s}
+.btn-primary{background:var(--ink);color:#fff}
+.btn-primary:hover{background:#162f70}
+.btn-primary:disabled{opacity:.5;cursor:default}
+.btn-secondary{background:#fff;color:var(--ink);border:1.5px solid var(--border)}
+.btn-secondary:hover{border-color:var(--ink)}
+.btn-ghost{background:none;color:var(--muted);border:none;font-size:13px;cursor:pointer;text-decoration:underline;padding:4px 0}
+.btn-ghost:hover{color:var(--ink)}
+.btn-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:28px}
+.btn-row-right{display:flex;align-items:center;gap:10px}
+
+/* ── Status indicators ── */
+.status-row{display:flex;align-items:center;gap:8px;padding:10px 14px;border-radius:8px;font-size:13px;margin-bottom:16px}
+.status-ok{background:#D1FAE5;color:#065F46}
+.status-err{background:#FEE2E2;color:#991B1B}
+.status-testing{background:#EFF6FF;color:#1E40AF}
+.status-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.status-ok .status-dot{background:#059669}
+.status-err .status-dot{background:#DC2626}
+.status-testing .status-dot{background:#3B82F6;animation:pulse 1s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+
+/* ── Config output ── */
+.config-box{background:#F8FAFC;border:1.5px solid var(--border);border-radius:10px;padding:18px 20px;margin-bottom:20px;position:relative}
+.config-box pre{font-family:'JetBrains Mono','Courier New',monospace;font-size:12px;line-height:1.7;color:#1e293b;overflow-x:auto;white-space:pre}
+.config-label{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
+
+/* ── Summary chips ── */
+.summary-list{display:flex;flex-direction:column;gap:10px;margin-bottom:24px}
+.summary-item{display:flex;align-items:center;gap:10px;font-size:13px}
+.summary-icon{width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;flex-shrink:0}
+.si-green{background:#D1FAE5;color:#059669}
+.si-gray{background:#F1F5F9;color:#64748B}
+
+/* ── Step display ── */
+.step{display:none}
+.step.active{display:block}
+
+/* ── Sub-step tabs ── */
+.substep-tabs{display:flex;gap:0;margin-bottom:24px;border-bottom:2px solid var(--border)}
+.substep-tab{padding:8px 18px;font-size:13px;font-weight:600;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-2px;color:var(--muted);transition:all .15s}
+.substep-tab.active{color:var(--ink);border-bottom-color:var(--ink)}
+.substep-content{display:none}
+.substep-content.active{display:block}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="logo">GP</div>
+  <div>
+    <div class="header-title">generate-prd</div>
+    <div class="header-sub">Skill setup wizard</div>
+  </div>
+</div>
+
+<!-- Progress bar -->
+<div class="progress" id="progress-bar">
+  <div class="progress-wrap">
+    <div class="step-dot active" id="dot-1">1</div>
+    <div class="step-label">Welcome</div>
+  </div>
+  <div class="step-line" id="line-1"></div>
+  <div class="progress-wrap">
+    <div class="step-dot" id="dot-2">2</div>
+    <div class="step-label">Commenting</div>
+  </div>
+  <div class="step-line" id="line-2"></div>
+  <div class="progress-wrap">
+    <div class="step-dot" id="dot-3">3</div>
+    <div class="step-label">Supabase</div>
+  </div>
+  <div class="step-line" id="line-3"></div>
+  <div class="progress-wrap">
+    <div class="step-dot" id="dot-4">4</div>
+    <div class="step-label">Done</div>
+  </div>
+</div>
+
+<!-- ── Step 1: Welcome ── -->
+<div class="card step active" id="step-1">
+  <h2>Welcome to generate-prd</h2>
+  <p class="lead">This skill reverse-engineers a vibe-coded prototype into a complete product requirements package — PRD, Lexicon, Architecture, and a branded HTML review portal.<br><br>This wizard takes ~2 minutes to configure your preferences.</p>
+
+  <div style="background:var(--paper);border-radius:10px;padding:18px 20px;margin-bottom:28px">
+    <div style="font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:12px">What gets generated</div>
+    <div style="display:flex;flex-direction:column;gap:8px;font-size:13px">
+      <div>📄 <strong>PRD.md</strong> — 14-section product requirements document</div>
+      <div>📖 <strong>LEXICON.md</strong> — domain vocabulary grouped by area</div>
+      <div>🗺 <strong>ROADMAP.md</strong> — phased launch plan</div>
+      <div>🌐 <strong>index.html</strong> — branded review portal with screenshots, open questions, and system design findings</div>
+      <div style="color:var(--muted)">+ optional: ARCHITECTURE.md, SERVICES.md, SECURITY.md, OPEN_QUESTIONS.md</div>
+    </div>
+  </div>
+
+  <div class="btn-row">
+    <div></div>
+    <div class="btn-row-right">
+      <button class="btn btn-primary" onclick="goTo(2)">Get started →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Step 2: Commenting feature ── -->
+<div class="card step" id="step-2">
+  <h2>Team commenting</h2>
+  <p class="lead">Should reviewers be able to leave answers and notes directly on questions in the portal? Comments are stored in Supabase (free tier). Name is entered once and saved in the browser.</p>
+
+  <div class="choice-group">
+    <button class="choice-btn" id="choice-yes" onclick="selectChoice('yes')">
+      <span class="choice-icon">💬</span>
+      <div>
+        <div class="choice-title">Yes — enable team commenting</div>
+        <div class="choice-desc">Reviewers can comment on UX/UI questions, open questions, document findings, and system design cards. Comments show author name, timestamp, and unread dot badge.</div>
+      </div>
+    </button>
+    <button class="choice-btn" id="choice-no" onclick="selectChoice('no')">
+      <span class="choice-icon">📄</span>
+      <div>
+        <div class="choice-title">No — read-only portal</div>
+        <div class="choice-desc">Generate the portal without any comment system. Can be added later.</div>
+      </div>
+    </button>
+  </div>
+
+  <div class="btn-row">
+    <button class="btn btn-secondary" onclick="goTo(1)">← Back</button>
+    <div class="btn-row-right">
+      <button class="btn btn-primary" id="btn-step2-next" onclick="onStep2Next()" disabled>Next →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Step 3: Supabase setup ── -->
+<div class="card step" id="step-3">
+  <h2>Supabase setup</h2>
+  <p class="lead">One-time setup. The same project works for all your PRD portals — each portal uses a unique <code style="background:var(--paper);padding:1px 5px;border-radius:4px;font-size:12px">doc_id</code> to separate its comments.</p>
+
+  <div class="substep-tabs">
+    <div class="substep-tab active" id="tab-sql" onclick="showSubstep('sql')">1 · Run SQL</div>
+    <div class="substep-tab" id="tab-keys" onclick="showSubstep('keys')">2 · Add keys</div>
+  </div>
+
+  <!-- Sub-step: SQL -->
+  <div class="substep-content active" id="sub-sql">
+    <p style="font-size:13px;color:var(--muted);margin-bottom:14px">Go to <strong>Supabase Dashboard → SQL Editor → New query</strong>, paste and run this once. Skip if you've already done this for a previous portal.</p>
+
+    <div class="sql-block">
+      <button class="copy-btn" onclick="copySql(this)">Copy</button>
+      <pre id="sql-code">create table if not exists prd_comments (
+  id uuid default gen_random_uuid() primary key,
+  doc_id text not null,
+  section text not null,
+  question_id text not null,
+  author_email text,
+  author_name text not null,
+  body text not null,
+  created_at timestamptz default now()
+);
+create index if not exists idx_prd_comments
+  on prd_comments(doc_id, section, question_id);
+alter table prd_comments enable row level security;
+create policy "read"
+  on prd_comments for select using (true);
+create policy "insert"
+  on prd_comments for insert with check (true);
+create policy "delete"
+  on prd_comments for delete
+  using (auth.email() = author_email);</pre>
+    </div>
+
+    <div style="font-size:12px;color:var(--muted);margin-bottom:20px">
+      ⚠️ <strong>Note:</strong> <code>CREATE POLICY IF NOT EXISTS</code> requires PostgreSQL 17+. Supabase runs PostgreSQL 15, so the SQL above omits <code>IF NOT EXISTS</code> on policy lines — this is correct.
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-secondary" onclick="goTo(2)">← Back</button>
+      <div class="btn-row-right">
+        <button class="btn btn-ghost" onclick="skipComments()">Skip commenting</button>
+        <button class="btn btn-primary" onclick="showSubstep('keys');markTabDone('tab-sql')">SQL done → Add keys</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sub-step: Keys -->
+  <div class="substep-content" id="sub-keys">
+    <p style="font-size:13px;color:var(--muted);margin-bottom:18px">Find these in <strong>Supabase Dashboard → Project Settings → API Keys</strong>.</p>
+
+    <div class="field">
+      <label>Project URL</label>
+      <input type="url" id="input-url" placeholder="https://xxxx.supabase.co" oninput="clearStatus()">
+      <div class="hint">Looks like: <code>https://saxequdatbgsrgzczbyr.supabase.co</code></div>
+    </div>
+    <div class="field">
+      <label>Publishable key <span style="font-weight:400;color:var(--muted)">(anon public — safe for browser)</span></label>
+      <input type="text" id="input-key" placeholder="sb_publishable_..." oninput="clearStatus()">
+      <div class="hint">Under <em>Publishable and secret API keys → Publishable key</em>. Starts with <code>sb_publishable_</code> or <code>eyJ</code> (legacy anon).</div>
+    </div>
+
+    <div id="test-status" style="display:none"></div>
+
+    <div class="btn-row">
+      <button class="btn btn-secondary" onclick="showSubstep('sql')">← Back to SQL</button>
+      <div class="btn-row-right">
+        <button class="btn btn-ghost" onclick="skipComments()">Skip commenting</button>
+        <button class="btn btn-primary" id="btn-test" onclick="testConnection()">Test connection</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── Step 4: Done ── -->
+<div class="card step" id="step-4">
+  <h2 id="done-title">Setup complete</h2>
+  <p class="lead" id="done-lead"></p>
+
+  <div class="summary-list" id="summary-list"></div>
+
+  <div id="config-section"></div>
+
+  <div class="btn-row">
+    <button class="btn btn-secondary" onclick="goTo(2)">← Change</button>
+    <div class="btn-row-right">
+      <button class="btn btn-primary" id="btn-copy-config" onclick="copyConfig()">Copy config for Claude</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── State ──
+const state = {
+  choice: null,       // 'yes' | 'no'
+  url: '',
+  key: '',
+  verified: false,
+};
+
+// Restore from localStorage
+const saved = localStorage.getItem('prd-install-config');
+if (saved) {
+  try { Object.assign(state, JSON.parse(saved)); } catch(e) {}
+}
+
+// ── Navigation ──
+function goTo(n) {
+  document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+  document.getElementById('step-' + n).classList.add('active');
+  // Update progress dots
+  for (let i = 1; i <= 4; i++) {
+    const dot = document.getElementById('dot-' + i);
+    const line = document.getElementById('line-' + i);
+    dot.classList.remove('active','done');
+    if (line) line.classList.remove('done');
+    if (i < n) { dot.classList.add('done'); dot.textContent = '✓'; if (line) line.classList.add('done'); }
+    else if (i === n) { dot.classList.add('active'); dot.textContent = i; }
+    else { dot.textContent = i; }
+  }
+  window.scrollTo(0,0);
+  if (n === 4) buildDoneScreen();
+}
+
+// ── Step 2 ──
+function selectChoice(val) {
+  state.choice = val;
+  document.getElementById('choice-yes').classList.toggle('selected', val === 'yes');
+  document.getElementById('choice-no').classList.toggle('selected', val === 'no');
+  document.getElementById('btn-step2-next').disabled = false;
+}
+function onStep2Next() {
+  if (state.choice === 'yes') goTo(3);
+  else { state.verified = false; saveState(); goTo(4); }
+}
+// Restore choice on load
+if (state.choice) {
+  selectChoice(state.choice);
+  document.getElementById('btn-step2-next').disabled = false;
+}
+
+// ── Step 3 sub-steps ──
+function showSubstep(id) {
+  document.querySelectorAll('.substep-tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.substep-content').forEach(c => c.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  document.getElementById('sub-' + id).classList.add('active');
+}
+function markTabDone(tabId) {
+  document.getElementById(tabId).textContent = '1 · Run SQL ✓';
+}
+
+// ── SQL copy ──
+function copySql(btn) {
+  const sql = document.getElementById('sql-code').textContent;
+  navigator.clipboard.writeText(sql).then(() => {
+    btn.textContent = 'Copied ✓'; btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = 'Copy'; btn.classList.remove('copied'); }, 2000);
+  });
+}
+
+// ── Test connection ──
+async function testConnection() {
+  const url = document.getElementById('input-url').value.trim();
+  const key = document.getElementById('input-key').value.trim();
+  if (!url || !key) { showStatus('err', 'Please enter both Project URL and publishable key.'); return; }
+
+  showStatus('testing', 'Testing connection…');
+  document.getElementById('btn-test').disabled = true;
+
+  try {
+    const db = supabase.createClient(url, key);
+    const { error } = await db.from('prd_comments').select('id').limit(1);
+    if (error && error.code !== 'PGRST116') {
+      // PGRST116 = no rows — that's fine, means table exists
+      showStatus('err', `Connection failed: ${error.message}`);
+    } else {
+      state.url = url; state.key = key; state.verified = true;
+      saveState();
+      showStatus('ok', 'Connected! Table found and accessible.');
+      document.getElementById('btn-test').textContent = 'Connected ✓';
+      setTimeout(() => goTo(4), 900);
+    }
+  } catch(e) {
+    showStatus('err', 'Connection error: ' + e.message);
+  } finally {
+    document.getElementById('btn-test').disabled = false;
+  }
+}
+
+function showStatus(type, msg) {
+  const el = document.getElementById('test-status');
+  el.style.display = 'flex';
+  el.className = 'status-row status-' + type;
+  el.innerHTML = `<div class="status-dot"></div><span>${msg}</span>`;
+}
+function clearStatus() { document.getElementById('test-status').style.display = 'none'; }
+
+// ── Skip ──
+function skipComments() {
+  state.choice = 'no'; state.verified = false; saveState(); goTo(4);
+}
+
+// ── Step 4 ──
+function buildDoneScreen() {
+  const withComments = state.choice === 'yes' && state.verified;
+
+  document.getElementById('done-title').textContent = withComments ? '✅ Setup complete' : '📄 Portal-only setup';
+  document.getElementById('done-lead').textContent = withComments
+    ? 'Commenting is enabled and connected. Your config is ready to paste to Claude.'
+    : 'No commenting. The portal will be generated as a read-only HTML file.';
+
+  // Summary list
+  const items = [
+    { icon:'✓', cls:'si-green', text:'generate-prd skill loaded' },
+    withComments
+      ? { icon:'✓', cls:'si-green', text:`Supabase connected — ${state.url}` }
+      : { icon:'—', cls:'si-gray',  text:'Team commenting skipped' },
+  ];
+  document.getElementById('summary-list').innerHTML = items.map(i =>
+    `<div class="summary-item"><div class="summary-icon ${i.cls}">${i.icon}</div><span>${i.text}</span></div>`
+  ).join('');
+
+  // Config block
+  const configEl = document.getElementById('config-section');
+  if (withComments) {
+    const snippet = `When generating my PRD portal, enable team commenting with:\n  SUPABASE_URL = "${state.url}"\n  SUPABASE_ANON = "${state.key}"`;
+    configEl.innerHTML = `
+      <div class="config-label">What to tell Claude when you run generate-prd</div>
+      <div class="config-box">
+        <button class="copy-btn" style="position:absolute;top:10px;right:10px" onclick="copyConfig()">Copy</button>
+        <pre id="config-text">${escHtml(snippet)}</pre>
+      </div>`;
+  } else {
+    configEl.innerHTML = `
+      <div style="background:var(--paper);border-radius:8px;padding:14px 16px;font-size:13px;color:var(--muted)">
+        Just run <strong>generate-prd</strong> — when asked about commenting, answer <strong>No</strong> (or leave blank).
+      </div>`;
+    document.getElementById('btn-copy-config').style.display = 'none';
+  }
+}
+
+function copyConfig() {
+  const el = document.getElementById('config-text');
+  if (!el) return;
+  navigator.clipboard.writeText(el.textContent).then(() => {
+    const btn = document.getElementById('btn-copy-config');
+    const orig = btn.textContent;
+    btn.textContent = 'Copied ✓';
+    setTimeout(() => btn.textContent = orig, 2000);
+  });
+}
+
+function escHtml(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function saveState() {
+  localStorage.setItem('prd-install-config', JSON.stringify(state));
+}
+
+// Restore keys on load
+if (state.url) document.getElementById('input-url').value = state.url;
+if (state.key) document.getElementById('input-key').value = state.key;
+</script>
+</body>
+</html>

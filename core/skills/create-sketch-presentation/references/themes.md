@@ -1,0 +1,88 @@
+# Theme Variable Maps
+
+Full CSS variable definitions for all 8 themes. Copy into the JS `themes` object.
+
+```js
+const themes = {
+  notebook: {
+    '--bg': '#18181b', '--paper': '#faf6f0', '--ribbon': '#f5f0e8',
+    '--ink': '#1e1e1e', '--ink2': '#444', '--ink-muted': '#777', '--dash-col': '#999',
+    '--step-bg': '#f5f0e8', '--accent1': '#e8833a', '--accent2': '#4a8fd4',
+    '--accent3': '#d4b84a', '--accent4': '#4caf7a', '--accent5': '#d4527a', '--accent6': '#7b5ea7',
+    '--card-blue': '#e8f0f8', '--card-orange': '#fef3e8', '--card-yellow': '#fefce8',
+    '--card-green': '#eaf6ec', '--card-pink': '#fde8f0', '--card-purple': '#f0ecfe',
+    '--line-color': 'rgba(180,160,130,0.09)', '--shadow': 'rgba(0,0,0,0.12)',
+    '--nav-border': '#555', '--nav-color': '#ccc', '--nav-active-bg': '#fff', '--nav-active-color': '#111',
+  },
+  nightboard: {
+    '--bg': '#0d1117', '--paper': '#1e2a3a', '--ribbon': '#16202e',
+    '--ink': '#e8f4fd', '--ink2': '#a0c4d8', '--ink-muted': '#6a8fa8', '--dash-col': '#4a7a99',
+    '--step-bg': '#162130', '--accent1': '#38bdf8', '--accent2': '#818cf8',
+    '--accent3': '#fbbf24', '--accent4': '#34d399', '--accent5': '#f472b6', '--accent6': '#a78bfa',
+    '--card-blue': '#1e3a54', '--card-orange': '#2a2318', '--card-yellow': '#2a2510',
+    '--card-green': '#1a2e22', '--card-pink': '#2e1a24', '--card-purple': '#1e1a30',
+    '--line-color': 'rgba(100,160,220,0.07)', '--shadow': 'rgba(0,0,0,0.4)',
+    '--nav-border': '#334', '--nav-color': '#88a', '--nav-active-bg': '#38bdf8', '--nav-active-color': '#001',
+  },
+  sakura: {
+    '--bg': '#2d1a22', '--paper': '#fff0f5', '--ribbon': '#ffe0ec',
+    '--ink': '#3d1a28', '--ink2': '#7a3a50', '--ink-muted': '#b07088', '--dash-col': '#d4a0b0',
+    '--step-bg': '#ffe8f0', '--accent1': '#e8527a', '--accent2': '#c45090',
+    '--accent3': '#f0a060', '--accent4': '#60b878', '--accent5': '#a060d0', '--accent6': '#5080c8',
+    '--card-blue': '#f0e8ff', '--card-orange': '#fff0e0', '--card-yellow': '#fff8e0',
+    '--card-green': '#e8f8ec', '--card-pink': '#ffe0ee', '--card-purple': '#f0e0ff',
+    '--line-color': 'rgba(220,150,180,0.1)', '--shadow': 'rgba(200,100,130,0.15)',
+    '--nav-border': '#c07090', '--nav-color': '#f0b0c8', '--nav-active-bg': '#e8527a', '--nav-active-color': '#fff',
+  },
+  forest: {
+    '--bg': '#1a2414', '--paper': '#f0f7ec', '--ribbon': '#e0f0d8',
+    '--ink': '#1a2e14', '--ink2': '#3a5830', '--ink-muted': '#6a8860', '--dash-col': '#8aaa78',
+    '--step-bg': '#e4f0dc', '--accent1': '#5a9a40', '--accent2': '#3880a0',
+    '--accent3': '#c8a830', '--accent4': '#38a868', '--accent5': '#c85858', '--accent6': '#7858b8',
+    '--card-blue': '#deeef8', '--card-orange': '#f8f0d8', '--card-yellow': '#f8f4d8',
+    '--card-green': '#d8f0d8', '--card-pink': '#f8d8e8', '--card-purple': '#ead8f8',
+    '--line-color': 'rgba(80,140,60,0.08)', '--shadow': 'rgba(30,70,20,0.14)',
+    '--nav-border': '#4a7040', '--nav-color': '#a0c890', '--nav-active-bg': '#5a9a40', '--nav-active-color': '#fff',
+  },
+  sunset: {
+    '--bg': '#1a0e08', '--paper': '#fff8f0', '--ribbon': '#fff0e0',
+    '--ink': '#2a1408', '--ink2': '#6a3820', '--ink-muted': '#aa7858', '--dash-col': '#cc9878',
+    '--step-bg': '#fff0e0', '--accent1': '#e85820', '--accent2': '#e8a020',
+    '--accent3': '#e87020', '--accent4': '#40a870', '--accent5': '#d03060', '--accent6': '#8848c8',
+    '--card-blue': '#e8f4ff', '--card-orange': '#fff0d8', '--card-yellow': '#fff8d0',
+    '--card-green': '#e8f8ec', '--card-pink': '#ffe0e8', '--card-purple': '#f0e0ff',
+    '--line-color': 'rgba(220,120,60,0.08)', '--shadow': 'rgba(180,80,20,0.15)',
+    '--nav-border': '#884428', '--nav-color': '#ffc890', '--nav-active-bg': '#e85820', '--nav-active-color': '#fff',
+  },
+  slate: {
+    '--bg': '#1e2228', '--paper': '#f2f4f7', '--ribbon': '#e8ecf2',
+    '--ink': '#1a2030', '--ink2': '#445060', '--ink-muted': '#788898', '--dash-col': '#aabbc8',
+    '--step-bg': '#e8ecf2', '--accent1': '#3a78c8', '--accent2': '#5a50d0',
+    '--accent3': '#e8a030', '--accent4': '#28a868', '--accent5': '#d03070', '--accent6': '#8050b8',
+    '--card-blue': '#dde8f8', '--card-orange': '#f8f0dd', '--card-yellow': '#f8f4dd',
+    '--card-green': '#ddf4e8', '--card-pink': '#f8ddee', '--card-purple': '#eeddff',
+    '--line-color': 'rgba(100,120,150,0.07)', '--shadow': 'rgba(30,40,60,0.12)',
+    '--nav-border': '#445566', '--nav-color': '#aabbcc', '--nav-active-bg': '#3a78c8', '--nav-active-color': '#fff',
+  },
+  midnight: {
+    '--bg': '#050508', '--paper': '#0f0f1a', '--ribbon': '#0a0a14',
+    '--ink': '#c8d8f8', '--ink2': '#8090b8', '--ink-muted': '#505878', '--dash-col': '#303858',
+    '--step-bg': '#0a0a18', '--accent1': '#6060f8', '--accent2': '#40a8f8',
+    '--accent3': '#f8d040', '--accent4': '#40e890', '--accent5': '#f840a0', '--accent6': '#c040f8',
+    '--card-blue': '#0a1828', '--card-orange': '#1a1008', '--card-yellow': '#181408',
+    '--card-green': '#081810', '--card-pink': '#180810', '--card-purple': '#100818',
+    '--line-color': 'rgba(80,80,180,0.08)', '--shadow': 'rgba(0,0,0,0.6)',
+    '--nav-border': '#222240', '--nav-color': '#6068a0', '--nav-active-bg': '#6060f8', '--nav-active-color': '#fff',
+  },
+  sepia: {
+    '--bg': '#1a1408', '--paper': '#f5ecd7', '--ribbon': '#ede0c4',
+    '--ink': '#2c1e08', '--ink2': '#5a4020', '--ink-muted': '#9a7848', '--dash-col': '#b89868',
+    '--step-bg': '#ede0c4', '--accent1': '#a86820', '--accent2': '#507898',
+    '--accent3': '#c89828', '--accent4': '#508848', '--accent5': '#a83848', '--accent6': '#685898',
+    '--card-blue': '#dde8ee', '--card-orange': '#f5e8d0', '--card-yellow': '#f5f0d0',
+    '--card-green': '#ddeedd', '--card-pink': '#f0dde4', '--card-purple': '#e8ddf5',
+    '--line-color': 'rgba(120,80,20,0.08)', '--shadow': 'rgba(80,40,10,0.18)',
+    '--nav-border': '#705028', '--nav-color': '#c8a868', '--nav-active-bg': '#a86820', '--nav-active-color': '#fff',
+  },
+};
+```
