@@ -21,11 +21,11 @@ Ask the user:
 >
 > **Template 1 — Columns + actor chips**
 > Stage columns side by side. Actor chips (• Operator • System) listed under each stage header. Steps stack vertically within their column. Best for workflows where multiple actors participate in the same stage.
-> _(Example: Transfer Line workflow)_
+> _(Example: Order Fulfillment workflow)_
 >
 > **Template 2 — Swimlane (actor rows, no chips)**
 > Stage columns on the X-axis, actor rows on the Y-axis. Each step card sits in the cell that matches its actor's row and its stage column. No chips — placement in the row IS the actor signal. Best for workflows where each step clearly belongs to one actor and there are distinct handoffs between actors.
-> _(Example: AWV → CCM/CGM Workflow)_
+> _(Example: Sales → Support Handoff workflow)_
 
 Wait for the answer. Then proceed to Step 1 for the content interview.
 
@@ -50,8 +50,8 @@ Ask in chat:
 >
 > 1. **Brand** — which brand is this for? Options: **Default** (neutral kit) or **your own brand** (name, colors, logo path; see `branding/brands.md`). Defaults to the neutral kit. Read `branding/brands.md` once a brand is chosen.
 > 2. **Document title** — what shows in the header (e.g. "Order Fulfillment", "Customer Onboarding")
-> 3. **Workflow sections** — is this one workflow, or multiple workflows in one doc? (e.g. transfer-line doc has 3: Agent Onboarding, Patient Onboarding, Kit Chasing)
-> 4. **Stages per workflow** — how many columns, and their names? (e.g. "Stage 01 — Patient Intake & Eligibility Check", "Stage 02 — Verification", ...)
+> 3. **Workflow sections** — is this one workflow, or multiple workflows in one doc? (e.g. an order-fulfillment doc might have 3: Customer Onboarding, Order Processing, Returns)
+> 4. **Stages per workflow** — how many columns, and their names? (e.g. "Stage 01 — Order Intake & Payment Check", "Stage 02 — Verification", ...)
 > 5. **Steps per stage** — for each stage, a short list of the steps you want as cards. One-line each is fine; I'll polish the wording.
 
 Wait for the answer. Don't proceed without items 2–5 (brand can default to the neutral kit if unspecified).
@@ -76,7 +76,7 @@ Wait for the answer. Don't proceed without items 2–5 (brand can default to the
 > Who are the actors (swimlane rows), in order from top to bottom? For each give:
 >
 > - Actor name (e.g. "Reviewer")
-> - One-line role summary shown under the name (e.g. "Conducts AWV, picks programs, signs note")
+> - One-line role summary shown under the name (e.g. "Reviews the request, picks a plan, signs off")
 >
 > Available color codes: `s1` (blue), `s2` (gray), `s3` (amber), `s4` (purple), `s5` (orange), `s6` (violet)
 >
@@ -193,11 +193,11 @@ To embed a logo as base64, read the PNG file from `branding/logos/` and convert 
 
 ## Style guidelines (apply silently)
 
-- Card titles: short, sentence-case, action-oriented (e.g. "Verify patient eligibility", not "Patient eligibility is verified")
+- Card titles: short, sentence-case, action-oriented (e.g. "Verify customer account", not "Customer account is verified")
 - Card descriptions: 1-3 sentences, plain language, present tense
 - Use `<strong style="font-weight:500;">` for inline emphasis (the template's font weight is light by default)
 - Step verbs should match the actor: System → "auto-generates", Operator → "calls", "submits", Reviewer → "reviews", "completes"
-- Avoid filler words ("in order to", "as well as", "the patient will then")
+- Avoid filler words ("in order to", "as well as", "the customer will then")
 
 ## Iteration
 

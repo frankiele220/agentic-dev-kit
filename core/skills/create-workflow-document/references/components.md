@@ -221,9 +221,9 @@ Or for OR-style alternatives:
 ## 11. Side nav items (build dynamically)
 
 ```html
-<button class="sidenav-item" onclick="navTo('agent-onboarding')">
+<button class="sidenav-item" onclick="navTo('customer-onboarding')">
   <span class="sidenav-num">01</span>
-  <span class="sidenav-label"><i data-lucide="user-check" style="width:13px;height:13px;vertical-align:middle;margin-right:5px;"></i>Agent Onboarding</span>
+  <span class="sidenav-label"><i data-lucide="user-check" style="width:13px;height:13px;vertical-align:middle;margin-right:5px;"></i>Customer Onboarding</span>
 </button>
 ```
 
@@ -235,7 +235,7 @@ Or for OR-style alternatives:
 - `stethoscope` — clinical/medical
 - `flask-conical` — lab / testing
 - `truck` — shipping/delivery
-- `file-text` — documentation/MER
+- `file-text` — documentation/reports
 - `users` — multi-actor stages
 - `check-circle` — completion/closure
 - `alert-triangle` — exceptions/errors
@@ -246,10 +246,10 @@ Or for OR-style alternatives:
 
 ```javascript
 {
-  'agent-onboarding':   { id: 'section-agent-onboarding', highlight: false },
-  'patient-onboarding': { id: 'section-patient-onboarding', highlight: false },
-  'patient-transfer':   { id: 'card-patient-transfer', highlight: true },
-  'rescheduling':       { id: 'card-rescheduling', highlight: true }
+  'customer-onboarding': { id: 'section-customer-onboarding', highlight: false },
+  'order-processing':    { id: 'section-order-processing', highlight: false },
+  'order-handoff':       { id: 'card-order-handoff', highlight: true },
+  'rescheduling':        { id: 'card-rescheduling', highlight: true }
 }
 ```
 
