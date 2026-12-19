@@ -27,7 +27,7 @@ export const iconFor = (type: string | undefined): AgentIcon | undefined =>
 
 // The default person a step can be assigned to (the `humanName` option overrides it),
 // matched exactly as the plan writes the name.
-export const HUMAN = 'Loc'
+export const HUMAN = 'Frankie'
 
 // A step's role, as its plan writes it (`<task>: <role> (...)`): the human by his exact
 // name, any other role by its own name. Never guessed from the task's words.
