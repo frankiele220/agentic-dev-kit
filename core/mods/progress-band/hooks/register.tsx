@@ -241,16 +241,16 @@ export const register: Register = (on, options) => {
     )
     const starts = await read($, agentStart)
 
-    type Row = { key: string; icon: Icon; text: string; meta?: string; step?: number; log?: LogItem[]; agent?: AgentIcon; role?: AgentIcon; parts?: StepParts }
+    type Row = { key: string; icon: Icon; text: string; time?: string; count?: string; step?: number; log?: LogItem[]; agent?: AgentIcon; role?: AgentIcon; parts?: StepParts }
     const rows: Row[] = list.map((st, i) => {
       const spent = st.startedAt ? ago((st.endedAt ?? now) - st.startedAt) : undefined
       const n = st.log.length
-      const meta = [spent, n > 0 ? `${n} việc` : undefined].filter(Boolean).join(' · ') || undefined
       return {
         key: `s${i}`,
         icon: st.status === 'completed' ? 'done' : st.status === 'in_progress' ? 'spin' : 'todo',
         text: st.content,
-        meta,
+        time: spent,
+        count: n > 0 ? `${n} việc` : undefined,
         step: i,
         log: st.log,
         role: iconForRole(parseStep(st.content).role, human),
@@ -259,10 +259,10 @@ export const register: Register = (on, options) => {
     })
     for (const a of agents) {
       const who = a.type && a.type !== 'teammate' ? a.type : a.name ?? 'subagent'
-      rows.push({ key: `a${a.id}`, icon: 'agent', agent: iconFor(a.type), text: `${who}: ${a.description}`, meta: ago(now - (starts[a.id] ?? now)) })
+      rows.push({ key: `a${a.id}`, icon: 'agent', agent: iconFor(a.type), text: `${who}: ${a.description}`, time: ago(now - (starts[a.id] ?? now)) })
     }
     for (const b of bg) {
-      rows.push({ key: `b${b.id}`, icon: 'bg', text: `Chạy nền: ${b.label}`, meta: ago(now - b.startedAt) })
+      rows.push({ key: `b${b.id}`, icon: 'bg', text: `Chạy nền: ${b.label}`, time: ago(now - b.startedAt) })
     }
     if (rows.length === 0 && !(cur && e.props.isWorking)) return next(e)
 
@@ -309,6 +309,17 @@ export const register: Register = (on, options) => {
     const blankIcon = () =>
       Svg ? <Svg source={BLANK} alt="" width={16} height={16} /> : <Text>{' '}</Text>
 
+    // Right-hand columns have fixed widths so they line up across rows. A column
+    // is only rendered when at least one visible row uses it.
+    const hasModel = shown.some(r => r.parts?.model)
+    const hasCount = shown.some(r => r.count)
+    const hasButton = !folded && shown.some(r => r.step !== undefined && (r.log?.length ?? 0) > 0)
+    const col = (w: number, child: RenderChildren) => (
+      <Box width={w} flexShrink={0} flexDirection="row" justifyContent="flex-end">
+        {child}
+      </Box>
+    )
+
     const MAX_LOG = 8
     const body: RenderChildren[] = []
     for (const r of shown) {
@@ -318,26 +329,35 @@ export const register: Register = (on, options) => {
         <Box flexDirection="row" alignItems="center" gap="sm">
           {glyph(r.icon, r.agent)}
           {r.step !== undefined ? (r.role ? roleIcon(r.role) : blankIcon()) : null}
-          <Box flexDirection="row" flexGrow={1} flexShrink={1}>
+          <Box flexDirection="row" flexGrow={1} flexShrink={1} minWidth={0}>
             {r.parts?.role ? (
-              <Text wrap="wrap" dimColor={r.icon === 'todo'}>
+              <Text wrap="wrap" maxLines={2} dimColor={r.icon === 'todo'}>
                 <Text weight="medium">{r.parts.role}</Text>
                 {` · ${r.parts.task}`}
               </Text>
             ) : (
-              <Text wrap="wrap" dimColor={r.icon === 'todo'}>{r.text}</Text>
+              <Text wrap="wrap" maxLines={2} dimColor={r.icon === 'todo'}>{r.text}</Text>
             )}
           </Box>
-          {r.parts?.model ? <Text size="footnote" dimColor>{r.parts.model}</Text> : null}
-          {r.meta ? <Text dimColor>{r.meta}</Text> : null}
-          {hasLog ? (
-            <Button
-              key={`d${r.step}`}
-              label={isOpen ? '▾ Ẩn' : '▸ Chi tiết'}
-              onPress={() =>
-                update($, openSteps, l => (l.includes(r.step as number) ? l.filter(x => x !== r.step) : [...l, r.step as number]))
-              }
-            />
+          {hasModel
+            ? col(7, <Text size="footnote" dimColor tabular wrap="truncate-end">{r.parts?.model ?? ''}</Text>)
+            : null}
+          {col(7, <Text dimColor tabular wrap="truncate-end">{r.time ?? ''}</Text>)}
+          {hasCount
+            ? col(8, <Text dimColor tabular wrap="truncate-end">{r.count ?? ''}</Text>)
+            : null}
+          {hasButton ? (
+            <Box width={11} flexShrink={0} flexDirection="row" justifyContent="flex-end">
+              {hasLog ? (
+                <Button
+                  key={`d${r.step}`}
+                  label={isOpen ? '▾ Ẩn' : '▸ Chi tiết'}
+                  onPress={() =>
+                    update($, openSteps, l => (l.includes(r.step as number) ? l.filter(x => x !== r.step) : [...l, r.step as number]))
+                  }
+                />
+              ) : null}
+            </Box>
           ) : null}
         </Box>,
       )

@@ -1,6 +1,6 @@
 {
   "name": "progress-band",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "A live card above the prompt: the plan's steps with role icons, running subagents and background jobs with elapsed time, and per-step details",
   "types": "./types/index.d.ts",
   "author": {
