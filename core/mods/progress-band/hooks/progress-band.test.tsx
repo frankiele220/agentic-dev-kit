@@ -168,14 +168,14 @@ test('a step shows as role · task with the model as a tag, never cut short', as
     items: [
       { content: 'Ticket PM-153 + plan: orchestrator (main session, Opus)', status: 'completed' },
       { content: `${long}: qc-engineer (main session, Sonnet)`, status: 'in_progress' },
-      { content: 'Duyệt merge + deploy UP: Loc', status: 'pending' },
+      { content: 'Duyệt merge + deploy UP: Frankie', status: 'pending' },
     ],
   } as never)
   const ui = await $.ui.mount({ ...BAND, surface: 'desktop' })
   expect((await ui.find({ type: 'Text', text: /Ticket PM-153/ }))?.text).toBe('orchestrator · Ticket PM-153 + plan')
   expect((await ui.find({ type: 'Text', text: /^Opus$/ }))?.text).toBe('Opus')
   expect((await ui.find({ type: 'Text', text: /erp.tests/ }))?.text).toBe(`qc-engineer · ${long}`)
-  expect((await ui.find({ type: 'Text', text: /Duyệt merge/ }))?.text).toBe('Loc · Duyệt merge + deploy UP')
+  expect((await ui.find({ type: 'Text', text: /Duyệt merge/ }))?.text).toBe('Frankie · Duyệt merge + deploy UP')
   await ui.unmount()
 })
 
@@ -192,9 +192,9 @@ test('orchestrator and human steps get their icons by role; titles are never rea
     items: [
       { content: 'Ticket + plan: orchestrator (main session, Opus)', status: 'completed' },
       { content: 'Report API: backend-engineer (Opus)', status: 'completed' },
-      { content: 'Duyệt release note, push, PR: Loc', status: 'completed' },
+      { content: 'Duyệt release note, push, PR: Frankie', status: 'completed' },
       { content: 'Review backend-engineer diff: code review (main session, Opus)', status: 'in_progress' },
-      { content: 'Duyệt merge + deploy UP: Loc', status: 'pending' },
+      { content: 'Duyệt merge + deploy UP: Frankie', status: 'pending' },
     ],
   } as never)
 
@@ -203,9 +203,9 @@ test('orchestrator and human steps get their icons by role; titles are never rea
   expect(role.length).toBe(5)
   expect(role[0]).toContain('#6029b9') // orchestrator
   expect(role[1]).toContain('#2d63c1') // backend-engineer
-  expect(role[2]).toContain('#a55b05') // Loc, completed
+  expect(role[2]).toContain('#a55b05') // Frankie, completed
   expect(role[3]).not.toContain('#2d63c1') // "code review" role: no icon, though its title names backend-engineer
-  expect(role[4]).toContain('#a55b05') // Loc, pending
+  expect(role[4]).toContain('#a55b05') // Frankie, pending
   expect(role[0]).toContain('#c3a2ff') // dark drawing travels with the light one
   await ui.unmount()
 

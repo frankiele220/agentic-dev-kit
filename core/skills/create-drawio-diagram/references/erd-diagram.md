@@ -9,7 +9,7 @@ Shows how a set of **real database tables** actually relate: their keys, their c
 status lifecycle of a child table, the lookup path that resolves a role, and the traps a query
 author will otherwise walk into.
 
-## The five rules Loc has corrected on ERDs specifically
+## The five rules Frankie has corrected on ERDs specifically
 
 1. **Profile before you draw.** Every claim in a box must come from a query, not from a column name.
    `direction` sounds like it means connect-vs-reconnect; it does not. `total_number` sounds like a

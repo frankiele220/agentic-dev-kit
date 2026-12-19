@@ -1,6 +1,6 @@
 ---
 name: create-drawio-diagram
-description: Generate a draw.io / diagrams.net (.drawio) diagram in Loc's house style — either a FLOW DIAGRAM (state models, flow charts, swimlane band diagrams, architecture and sequence maps) or an ERD (entity-relationship diagram of real database tables, their keys, cardinality, status lifecycle and the traps a query author will walk into). Asks which of the two is wanted, then applies that type's drawing rules. Trigger whenever Loc says "draw me a diagram", "draw this in draw.io", "make a .drawio", "diagram the status model", "flow chart for X", "swimlane diagram", "draw the ERD", "diagram these tables", "make an ERD for X", "map the schema", "show me how these tables relate", "diagram the data model", "entity relationship diagram", "draw the table structure", "redraw this diagram", "same style as the one I shared", or hands over a diagram screenshot — or two or three table names — and asks for a draw.io version of it. Also trigger on casual phrasing like "map this out", "chart these states", "chart the schema", "help me understand these tables visually", or "turn this into a diagram" when the wanted output is an editable draw.io file rather than Excalidraw or HTML. Use create-workflow-document instead when the output should be an interactive HTML page, and the Excalidraw conventions when he asks for a hand-drawn .excalidraw sketch.
+description: Generate a draw.io / diagrams.net (.drawio) diagram in Frankie's house style — either a FLOW DIAGRAM (state models, flow charts, swimlane band diagrams, architecture and sequence maps) or an ERD (entity-relationship diagram of real database tables, their keys, cardinality, status lifecycle and the traps a query author will walk into). Asks which of the two is wanted, then applies that type's drawing rules. Trigger whenever Frankie says "draw me a diagram", "draw this in draw.io", "make a .drawio", "diagram the status model", "flow chart for X", "swimlane diagram", "draw the ERD", "diagram these tables", "make an ERD for X", "map the schema", "show me how these tables relate", "diagram the data model", "entity relationship diagram", "draw the table structure", "redraw this diagram", "same style as the one I shared", or hands over a diagram screenshot — or two or three table names — and asks for a draw.io version of it. Also trigger on casual phrasing like "map this out", "chart these states", "chart the schema", "help me understand these tables visually", or "turn this into a diagram" when the wanted output is an editable draw.io file rather than Excalidraw or HTML. Use create-workflow-document instead when the output should be an interactive HTML page, and the Excalidraw conventions when he asks for a hand-drawn .excalidraw sketch.
 ---
 
 # Create draw.io Diagram
@@ -14,7 +14,7 @@ the whole reference for the chosen type before laying anything out.
 
 Everything needed is inside this skill folder. Nothing outside it is required.
 
-Every rule below exists because Loc corrected it once already. Do not re-learn them on his time.
+Every rule below exists because Frankie corrected it once already. Do not re-learn them on his time.
 
 ---
 
@@ -85,7 +85,7 @@ type scale, palette and layout discipline are all fixed.
 5. **No connector may pass through a box it does not connect.** A line that tunnels through a
    neighbouring box is as wrong as text sitting on a line. Choose the **endpoint side** so the
    natural orthogonal route goes *around* the obstacle, and drop a waypoint in the corridor between
-   boxes. In Loc's words: "always try to select the endpoint so that the connector will not overlap
+   boxes. In Frankie's words: "always try to select the endpoint so that the connector will not overlap
    the other step."
 
 ## Type scale (Monaco throughout: `fontFamily=Monaco`)
@@ -279,7 +279,7 @@ source: `diagrams/<name>.drawio`" caption underneath.
 
 ## Editing a file the user has already opened
 
-Once Loc opens the file in draw.io and saves, **the file on disk is authoritative and his edits must
+Once Frankie opens the file in draw.io and saves, **the file on disk is authoritative and his edits must
 survive.** draw.io re-serialises it, so:
 
 - Attribute **order changes** (`<mxGeometry height=… width=… x=… y=…>`), which breaks whole-string

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Verify a .drawio file against Loc's diagram rules.
+"""Verify a .drawio file against Frankie's diagram rules.
 
 Checks, in the order the script runs them:
   1. LINE THRU NODE   - no routed edge segment passes through a node that is not its endpoint.
