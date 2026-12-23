@@ -65,7 +65,7 @@ test('band shows the current step, the last finished step and a background shell
 test('each agent type gets its Duotone icon; an unknown type keeps the spinner', async ($, on) => {
   const types = [
     'product-manager', 'business-analyst', 'solution-architect', 'system-architect', 'ui-designer',
-    'api-engineer', 'backend-engineer', 'frontend-engineer', 'mobile-engineer', 'test-engineer',
+    'api-engineer', 'backend-engineer', 'data-engineer', 'frontend-engineer', 'mobile-engineer', 'test-engineer',
     'code-reviewer', 'qc-engineer', 'devops-engineer', 'release-manager',
   ]
   const agents = [...types, 'plugin:backend-engineer', 'Explore'].map((type, i) => ({
@@ -76,15 +76,18 @@ test('each agent type gets its Duotone icon; an unknown type keeps the spinner',
 
   const ui = await $.ui.mount({ ...BAND, props: { ...BAND.props, maxRows: 40 }, surface: 'desktop' })
   const all = await ui.findAll({ type: 'Svg' })
-  expect(all.length).toBe(16)
+  expect(all.length).toBe(17)
   expect(String(all[6]?.props.source)).toContain('#2d63c1')
   expect(String(all[6]?.props.source)).toContain('#85baff')
-  expect(String(all[14]?.props.source)).toContain('#2d63c1')
-  expect(String(all[15]?.props.source)).toContain('animateTransform')
+  expect(String(all[7]?.props.source)).toContain('#00778b')
+  expect(String(all[7]?.props.source)).toContain('#54d8eb')
+  expect(String(all[15]?.props.source)).toContain('#2d63c1')
+  expect(String(all[16]?.props.source)).toContain('animateTransform')
   await ui.unmount()
 
   const term = await $.ui.mount({ ...BAND, props: { ...BAND.props, maxRows: 40 }, surface: 'terminal' })
   expect((await term.find({ type: 'Text', text: /^▤$/ }))?.props.color).toBe('#2d63c1')
+  expect((await term.find({ type: 'Text', text: /^⇉$/ }))?.props.color).toBe('#00778b')
   expect((await term.find({ type: 'Text', text: /^◑$/ }))?.text).toBe('◑')
   await term.unmount()
 })
@@ -112,6 +115,28 @@ test('a step naming an agent and its giao-việc line show that agent icon', asy
   expect(svgs.length).toBe(3)
   expect(String(svgs[2]?.props.source)).toContain('#2d63c1')
   expect((await ui.find({ type: 'Text', text: /Build report API/ }))?.text).toMatch(/\(backend-engineer\)$/)
+  await ui.unmount()
+})
+
+test('a plan step written for data-engineer shows its icon', async ($, on) => {
+  on('command.register', () => ({ value: { command: 'progress-band' } }))
+  on('agent.list', () => ({ value: [] }))
+  on('clock.every', () => ({ value: undefined }))
+  on('clock.now', () => ({ value: 1000 }))
+  on('session.start', (_, e) => ({ cwd: e.cwd }))
+  on('tool.call', () => ({ result: {} }))
+
+  await $.session.start({ cwd: '/', surface: 'desktop', isInteractive: true })
+  await $.tool.call({
+    tool: 'mcp__ccd_turn__update_plan',
+    items: [{ content: 'Pull the data: data-engineer (Opus)', status: 'in_progress' }],
+  } as never)
+
+  const ui = await $.ui.mount({ ...BAND, surface: 'desktop' })
+  // status spinner + role icon on the step row
+  const svgs = await ui.findAll({ type: 'Svg' })
+  expect(svgs.length).toBe(2)
+  expect(String(svgs[1]?.props.source)).toContain('#00778b')
   await ui.unmount()
 })
 
