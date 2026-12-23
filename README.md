@@ -163,7 +163,7 @@ repository's marketplace (`.claude-plugin/marketplace.json`), not through `insta
 A card above the prompt that follows the session live:
 
 - **Every step** of the plan's task list with a done, running or pending icon, shown as **role · task**
-  with the model as a tag and the role's Duotone icon (the 14 pipeline agents, the orchestrator, and you).
+  with the model as a tag and the role's Duotone icon (the 14 pipeline agents, data-engineer, the orchestrator, and you).
 - **What is running now:** subagents and background shells, each with its elapsed time.
 - **▸ Chi tiết** on a step lists the tool calls and hand-offs made during it; **▾ Thu gọn** folds the card to the current step.
 - **Survives reloads:** after `/reload-plugins` or a resumed session it rebuilds the steps from the conversation.
