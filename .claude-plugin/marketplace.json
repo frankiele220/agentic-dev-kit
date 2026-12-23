@@ -1,6 +1,6 @@
 {
   "name": "agentic-dev-kit",
-  "owner": { "name": "Loc Le" },
+  "owner": { "name": "Frankie Le" },
   "plugins": [
     {
       "name": "progress-band",

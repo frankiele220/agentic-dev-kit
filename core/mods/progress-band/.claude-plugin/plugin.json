@@ -4,14 +4,14 @@
   "description": "A live card above the prompt: the plan's steps with role icons, running subagents and background jobs with elapsed time, and per-step details",
   "types": "./types/index.d.ts",
   "author": {
-    "name": "Loc Le"
+    "name": "Frankie Le"
   },
   "userConfig": {
     "humanName": {
       "type": "string",
       "title": "Your name in plans",
       "description": "Steps whose role is exactly this name get the human-in-the-loop icon",
-      "default": "Loc"
+      "default": "Frankie"
     }
   },
   "license": "MIT"
